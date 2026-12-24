@@ -8,9 +8,12 @@ Static demo pages hosted on GitHub Pages. No build step, no backend — each pag
 
 | Page | URL | What it does |
 |---|---|---|
-| FX Watch | `/index.html` | Live THB currency converter and exchange-rate board (ExchangeRate-API) |
+| Hub | `/index.html` | Links to the three pages below |
+| FX Watch | `/fx.html` | Live THB currency converter and exchange-rate board (ExchangeRate-API) |
 | QR Studio | `/qr.html` | Turns a link or short text into a downloadable/shareable QR code |
 | Lucky Draw | `/spin.html` | Collects names live from people's phones, then spins them on a wheel to pick winners |
+
+Every page links back to the hub from its footer. Adding a page: see `AGENT.md`.
 
 ## Lucky Draw (`spin.html`)
 
