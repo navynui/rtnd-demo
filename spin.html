@@ -128,7 +128,14 @@ header{padding:26px 4px 20px;display:flex;align-items:center;justify-content:spa
 
 #confettiCanvas{position:fixed;inset:0;pointer-events:none;z-index:60}
 
-footer{text-align:center;color:#71869c;font-size:10px;line-height:1.8;margin-top:30px;border-top:1px solid #1c3046;padding-top:16px}
+/* SOUND CHECK */
+.sound-panel{margin-top:26px}
+.sound-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:9px}
+.sbtn{border:1px solid var(--border);background:#132a41;color:#dceafa;border-radius:10px;padding:12px 10px;font-size:13px;font-weight:650}
+.sbtn:active{transform:scale(.97)}
+@media(min-width:600px){.sound-grid{grid-template-columns:repeat(3,minmax(0,1fr))}}
+
+footer{text-align:center;color:#71869c;font-size:10px;line-height:1.8;margin-top:24px;border-top:1px solid #1c3046;padding-top:16px}
 footer strong{color:var(--gold)}
 footer a{color:var(--cyan);text-decoration:none}
 [hidden]{display:none!important}
@@ -222,6 +229,7 @@ footer a{color:var(--cyan);text-decoration:none}
       <div class="empty-hint" id="emptyHint">Waiting for names… กำลังรอชื่อเข้าร่วม</div>
       <div class="host-controls">
         <button class="btn gold" id="timesUpBtn" disabled>⏰ TIME'S UP / ปิดรับชื่อ</button>
+        <button class="btn cyan" id="soundBtn" style="flex:0 0 auto">🔊 SOUND ON</button>
         <button class="btn red" id="resetBtnOpen" style="flex:0 0 auto">↺ RESET</button>
       </div>
     </div>
@@ -246,6 +254,7 @@ footer a{color:var(--cyan);text-decoration:none}
       </div>
       <div class="host-controls">
         <button class="btn gold" id="spinBtn">🎡 SPIN / หมุน!</button>
+        <button class="btn cyan" id="soundBtnSpin" style="flex:0 0 auto">🔊 SOUND ON</button>
         <button class="btn red" id="resetBtnSpin" style="flex:0 0 auto">↺ RESET</button>
       </div>
     </div>
@@ -266,6 +275,23 @@ footer a{color:var(--cyan);text-decoration:none}
 </div>
 
 <canvas id="confettiCanvas" hidden></canvas>
+
+<!-- SOUND CHECK -->
+<section class="panel sound-panel">
+  <div class="section-title">
+    <h2>◈ SOUND CHECK / ทดสอบเสียง</h2>
+    <span id="soundState">on</span>
+  </div>
+  <div class="sound-grid">
+    <button class="sbtn" data-sfx="join">🔔 Join blip</button>
+    <button class="sbtn" data-sfx="close">⏰ Time's up bell</button>
+    <button class="sbtn" data-sfx="whoosh">💨 Spin whoosh</button>
+    <button class="sbtn" data-sfx="tickFast">▸ Tick · fast</button>
+    <button class="sbtn" data-sfx="tickSlow">▾ Tick · slow</button>
+    <button class="sbtn" data-sfx="win">🎉 Winner fanfare</button>
+  </div>
+  <div class="hint">Tap any button to hear it. Tap SOUND OFF above to silence everything.</div>
+</section>
 
 <footer>
   <strong>⚓ NAVY LUCKY DRAW</strong><br>
@@ -439,6 +465,7 @@ function onNameMessage(msg) {
     names.push(name);
     addChip(name);
     updateHostCount();
+    playJoin();
     // Retained so late joiners immediately see the current count.
     publish(TOPIC_CTRL, { t: "count", n: names.length }, true);
   }
@@ -497,6 +524,10 @@ function sendName() {
     }
     msg.textContent = "✓ Welcome aboard, " + name + "! You're in the draw. / คุณ " + name + " เข้าร่วมแล้ว";
     msg.className = "msg ok";
+    // The SEND tap is a user gesture, so audio may start here.
+    ensureAudio();
+    tone(1046.5, "sine", 0.07, 0);
+    tone(1318.5, "sine", 0.05, 0.09);
     input.value = "";
     input.focus();
   });
@@ -523,6 +554,8 @@ function updateHostCount() {
 
 $("timesUpBtn").addEventListener("click", () => {
   if (names.length === 0) return;
+  ensureAudio();
+  playClose();
   phase = "spin";
   pool = names.slice();
   publish(TOPIC_CTRL, { t: "closed" });
@@ -646,6 +679,7 @@ function startSpin() {
   if (spinning || pool.length === 0) return;
   spinning = true;
   ensureAudio();
+  playWhoosh();
   updatePoolInfo();
 
   const n = pool.length;
@@ -672,7 +706,8 @@ function startSpin() {
     const ti = tickIndex(wheelRot, seg);
     if (ti !== lastTickIdx) {
       lastTickIdx = ti;
-      playTick();
+      // Speed of this frame drives the tick pitch.
+      playTick(1 - p);
     }
 
     drawWheel();
@@ -733,46 +768,163 @@ window.addEventListener("resize", () => {
 // ========================================
 
 let audioCtx = null;
+let masterGain = null;
+let noiseBuffer = null;
+
+// Sound on/off, remembered between visits.
+let soundOn = localStorage.getItem("navySound") !== "off";
 
 function ensureAudio() {
   if (!audioCtx) {
-    try { audioCtx = new (window.AudioContext || window.webkitAudioContext)(); }
-    catch (e) { audioCtx = null; }
+    try {
+      audioCtx = new (window.AudioContext || window.webkitAudioContext)();
+      masterGain = audioCtx.createGain();
+      masterGain.gain.value = soundOn ? 1 : 0;
+      masterGain.connect(audioCtx.destination);
+
+      // Shared white-noise buffer for the whoosh effect.
+      const len = Math.floor(audioCtx.sampleRate * 1.2);
+      noiseBuffer = audioCtx.createBuffer(1, len, audioCtx.sampleRate);
+      const d = noiseBuffer.getChannelData(0);
+      for (let i = 0; i < len; i++) d[i] = Math.random() * 2 - 1;
+    } catch (e) { audioCtx = null; }
   }
   if (audioCtx && audioCtx.state === "suspended") audioCtx.resume();
 }
 
-function playTick() {
-  if (!audioCtx) return;
+function setSound(on) {
+  soundOn = on;
+  try { localStorage.setItem("navySound", on ? "on" : "off"); } catch (e) {}
+  if (masterGain) masterGain.gain.value = on ? 1 : 0;
+  const b = $("soundBtn");
+  if (b) {
+    b.textContent = on ? "\uD83D\uDD0A SOUND ON" : "\uD83D\uDD07 SOUND OFF";
+    b.setAttribute("aria-pressed", on ? "true" : "false");
+  }
+  const s = $("soundState");
+  if (s) s.textContent = on ? "on" : "off";
+}
+
+// Soft blip as a name arrives, rate-limited so a burst of joins does not machine-gun.
+let lastJoinBlip = 0;
+function playJoin() {
+  if (!audioCtx || !soundOn) return;
+  const now = audioCtx.currentTime;
+  if (now - lastJoinBlip < 0.09) return;
+  lastJoinBlip = now;
+  tone(880, "sine", 0.05, 0.05);
+}
+
+// Two-tone bell for TIME'S UP.
+function playClose() {
+  if (!audioCtx || !soundOn) return;
+  tone(1320, "sine", 0.14, 0);
+  tone(880, "sine", 0.16, 0.16);
+}
+
+// Rising noise sweep as the wheel starts.
+function playWhoosh() {
+  if (!audioCtx || !soundOn || !noiseBuffer) return;
+  const t = audioCtx.currentTime;
+  const src = audioCtx.createBufferSource();
+  src.buffer = noiseBuffer;
+  const filter = audioCtx.createBiquadFilter();
+  filter.type = "bandpass";
+  filter.Q.value = 1.4;
+  filter.frequency.setValueAtTime(320, t);
+  filter.frequency.exponentialRampToValueAtTime(2600, t + 1.1);
+  const gain = audioCtx.createGain();
+  gain.gain.setValueAtTime(0.0001, t);
+  gain.gain.exponentialRampToValueAtTime(0.12, t + 0.18);
+  gain.gain.exponentialRampToValueAtTime(0.0001, t + 1.2);
+  src.connect(filter).connect(gain).connect(masterGain);
+  src.start(t);
+  src.stop(t + 1.25);
+}
+
+function tone(freq, type, level, delay) {
+  const t = audioCtx.currentTime + (delay || 0);
+  const osc = audioCtx.createOscillator();
+  const gain = audioCtx.createGain();
+  osc.type = type;
+  osc.frequency.value = freq;
+  gain.gain.setValueAtTime(0.0001, t);
+  gain.gain.exponentialRampToValueAtTime(level, t + 0.015);
+  gain.gain.exponentialRampToValueAtTime(0.0001, t + 0.28);
+  osc.connect(gain).connect(masterGain);
+  osc.start(t);
+  osc.stop(t + 0.3);
+}
+
+// Sound toggle (both host phases share the state).
+["soundBtn", "soundBtnSpin"].forEach(id => {
+  const b = $(id);
+  if (!b) return;
+  b.addEventListener("click", () => {
+    ensureAudio();
+    setSound(!soundOn);
+    if (soundOn) playJoin();
+  });
+});
+setSound(soundOn);
+
+// ---- Sound check panel ----
+
+function updateSoundState() {
+  const s = $("soundState");
+  if (s) s.textContent = soundOn ? "on" : "off";
+}
+
+// Play a run of ticks with pitch falling, mimicking the wheel slowing down.
+function playTickRamp(fromSpeed, count) {
+  ensureAudio();
+  for (let i = 0; i < count; i++) {
+    const speed = fromSpeed - (i / Math.max(1, count - 1)) * fromSpeed;
+    setTimeout(() => playTick(speed), i * 130);
+  }
+}
+
+document.querySelectorAll(".sbtn").forEach(btn => {
+  btn.addEventListener("click", () => {
+    ensureAudio();
+    switch (btn.dataset.sfx) {
+      case "join": playJoin(); break;
+      case "close": playClose(); break;
+      case "whoosh": playWhoosh(); break;
+      case "tickFast": playTickRamp(1, 8); break;
+      case "tickSlow": playTickRamp(0.35, 6); break;
+      case "win": playWin(); break;
+    }
+    updateSoundState();
+  });
+});
+updateSoundState();
+
+updateSoundState();
+
+// Pointer tick against each wheel segment; pitches down as it slows.
+function playTick(speed) {
+  if (!audioCtx || !soundOn) return;
   const t = audioCtx.currentTime;
   const osc = audioCtx.createOscillator();
   const gain = audioCtx.createGain();
   osc.type = "square";
-  osc.frequency.value = 850;
+  // Faster spin -> brighter tick, so the slowdown is audible.
+  osc.frequency.value = 620 + Math.min(1, speed || 1) * 420;
   gain.gain.setValueAtTime(0.0001, t);
-  gain.gain.exponentialRampToValueAtTime(0.07, t + 0.004);
+  gain.gain.exponentialRampToValueAtTime(0.06, t + 0.004);
   gain.gain.exponentialRampToValueAtTime(0.0001, t + 0.05);
-  osc.connect(gain).connect(audioCtx.destination);
+  osc.connect(gain).connect(masterGain);
   osc.start(t);
   osc.stop(t + 0.06);
 }
 
 function playWin() {
-  if (!audioCtx) return;
+  if (!audioCtx || !soundOn) return;
   const notes = [523.25, 659.25, 783.99, 1046.5];
-  notes.forEach((f, i) => {
-    const t = audioCtx.currentTime + i * 0.13;
-    const osc = audioCtx.createOscillator();
-    const gain = audioCtx.createGain();
-    osc.type = "triangle";
-    osc.frequency.value = f;
-    gain.gain.setValueAtTime(0.0001, t);
-    gain.gain.exponentialRampToValueAtTime(0.16, t + 0.02);
-    gain.gain.exponentialRampToValueAtTime(0.0001, t + 0.35);
-    osc.connect(gain).connect(audioCtx.destination);
-    osc.start(t);
-    osc.stop(t + 0.4);
-  });
+  notes.forEach((f, i) => tone(f, "triangle", 0.16, i * 0.13));
+  // Closing sparkle a beat later.
+  tone(1567.98, "triangle", 0.08, 0.6);
 }
 
 // ========================================
