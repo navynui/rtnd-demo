@@ -1,0 +1,833 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#071426">
+<meta name="description" content="Navy Lucky Draw - live name collection and spinning wheel for events.">
+<title>Navy Lucky Draw</title>
+<style>
+:root{
+  --bg:#06101e;--panel:#0d1d32;--panel2:#112640;--border:#203b59;
+  --gold:#e8bd63;--cyan:#48d9e8;--text:#edf5ff;--muted:#8da4bd;
+  --green:#4cdb9b;--red:#ff7777;--radius:16px;
+}
+*{box-sizing:border-box}
+body{
+  margin:0;min-height:100vh;
+  background:radial-gradient(ellipse at 50% -20%,#19395a 0%,transparent 55%),var(--bg);
+  color:var(--text);font-family:system-ui,-apple-system,"Segoe UI",sans-serif;
+  padding:0 14px 30px;
+}
+button,input{font:inherit}
+button{cursor:pointer}
+.container{max-width:760px;margin:auto}
+
+header{padding:26px 4px 20px;display:flex;align-items:center;justify-content:space-between;gap:12px}
+.brand{display:flex;align-items:center;gap:12px}
+.logo{width:46px;height:46px;border:1px solid var(--gold);border-radius:12px;display:grid;place-items:center;color:var(--gold);font-size:23px;background:#132944}
+.brand h1{font-size:18px;margin:0;letter-spacing:1px}
+.brand p{color:var(--muted);font-size:11px;margin:3px 0 0;letter-spacing:1.5px}
+.pill{font-size:10px;color:var(--muted);border:1px solid var(--border);background:#10243a;border-radius:30px;padding:6px 10px;white-space:nowrap}
+.pill.live{color:var(--green);border-color:#286c57;background:#102c2b}
+.pill.live::before{content:"";display:inline-block;width:7px;height:7px;background:var(--green);border-radius:50%;margin-right:6px}
+.pill.err{color:var(--red);border-color:#6c2828;background:#2c1010}
+
+.section-title{display:flex;justify-content:space-between;align-items:center;margin:22px 2px 12px}
+.section-title h2{margin:0;font-size:15px;letter-spacing:.3px}
+.section-title span{color:var(--muted);font-size:11px}
+
+.panel{background:linear-gradient(145deg,#122943,#0b1b2e);border:1px solid #31516e;border-radius:var(--radius);padding:18px;box-shadow:0 12px 35px #0005}
+
+.field-label{font-size:11px;color:var(--muted);margin-bottom:7px}
+.input-row{display:flex;gap:9px}
+.input-row input{
+  flex:1;min-width:0;background:#071727;border:1px solid #294761;border-radius:12px;
+  padding:14px;color:#fff;font-size:18px;font-weight:650;outline:none;
+}
+.input-row input:focus{border-color:var(--cyan);box-shadow:0 0 0 2px #48d9e822}
+.send-btn{
+  border:0;border-radius:12px;padding:14px 20px;font-weight:750;font-size:14px;
+  background:linear-gradient(100deg,#d4a84e,#f1d38b);color:#14243a;white-space:nowrap;
+}
+.send-btn:active{transform:scale(.98)}
+.send-btn:disabled{opacity:.5;cursor:wait}
+.hint{font-size:11px;color:var(--muted);line-height:1.6;margin-top:10px}
+.msg{min-height:22px;text-align:center;font-size:13px;margin-top:12px;color:var(--muted)}
+.msg.ok{color:var(--green)}
+.msg.error{color:var(--red)}
+
+.counter-box{display:flex;align-items:center;justify-content:center;gap:10px;margin:16px 0 4px}
+.counter-num{font-size:44px;font-weight:800;color:var(--gold);line-height:1}
+.counter-label{color:var(--muted);font-size:12px;text-align:left;line-height:1.4}
+
+.closed-banner{
+  display:none;margin-top:14px;text-align:center;padding:12px;border-radius:11px;
+  border:1px solid #6c5a28;background:#241f10;color:var(--gold);font-size:13px;font-weight:650;
+}
+.closed-banner.show{display:block}
+
+/* HOST */
+.big-count{text-align:center;margin:6px 0 18px}
+.big-count .n{font-size:64px;font-weight:850;color:var(--gold);line-height:1}
+.big-count .l{color:var(--muted);font-size:12px;letter-spacing:1px;margin-top:6px}
+
+.qr-row{display:flex;gap:16px;align-items:center;flex-wrap:wrap}
+.qr-box{background:#fff;border-radius:12px;padding:8px;width:150px;height:150px;display:grid;place-items:center;flex:none}
+.qr-box canvas,.qr-box img{width:134px;height:134px;image-rendering:pixelated}
+.qr-info{min-width:0;flex:1}
+.qr-info .url{font-size:12px;color:var(--cyan);overflow-wrap:anywhere;line-height:1.6}
+.qr-info .steps{font-size:11px;color:var(--muted);line-height:1.7;margin-top:8px}
+
+.names-grid{display:flex;flex-wrap:wrap;gap:8px;margin-top:14px;max-height:280px;overflow-y:auto}
+.chip{
+  border:1px solid #35516c;background:#132a41;color:#dceafa;border-radius:30px;
+  padding:7px 14px;font-size:13px;font-weight:600;animation:pop .3s ease;
+}
+.chip.win{border-color:var(--gold);color:var(--gold);background:#302a1e}
+@keyframes pop{0%{transform:scale(.5);opacity:0}100%{transform:scale(1);opacity:1}}
+.empty-hint{color:var(--muted);font-size:12px;margin-top:14px;text-align:center;padding:20px 0}
+
+.host-controls{display:flex;gap:10px;margin-top:18px}
+.btn{
+  flex:1;border-radius:12px;padding:15px 12px;font-weight:750;font-size:14px;border:0;
+}
+.btn.gold{background:linear-gradient(100deg,#d4a84e,#f1d38b);color:#14243a}
+.btn.cyan{background:#102f42;color:var(--cyan);border:1px solid var(--cyan)}
+.btn.red{background:transparent;color:var(--red);border:1px solid #5c2c2c}
+.btn:active{transform:scale(.985)}
+.btn:disabled{opacity:.4;cursor:not-allowed}
+
+/* WHEEL */
+.wheel-wrap{display:flex;flex-direction:column;align-items:center;margin-top:6px}
+.wheel-stage{position:relative;width:min(84vw,420px);height:min(84vw,420px)}
+#wheelCanvas{width:100%;height:100%;display:block}
+.pointer{
+  position:absolute;top:-6px;left:50%;transform:translateX(-50%);
+  width:0;height:0;border-left:14px solid transparent;border-right:14px solid transparent;
+  border-top:24px solid var(--gold);filter:drop-shadow(0 3px 4px #0008);z-index:2;
+}
+.pool-info{text-align:center;color:var(--muted);font-size:12px;margin-top:14px}
+.pool-info b{color:var(--gold);font-size:16px}
+
+/* WINNER OVERLAY */
+.overlay{
+  position:fixed;inset:0;background:#06101ee8;backdrop-filter:blur(4px);
+  display:grid;place-items:center;z-index:50;padding:20px;
+}
+.win-card{
+  background:linear-gradient(145deg,#1a3a5e,#0d1f36);border:1px solid var(--gold);
+  border-radius:20px;padding:34px 26px;max-width:440px;width:100%;text-align:center;
+  box-shadow:0 20px 60px #000a;animation:winpop .45s cubic-bezier(.2,1.4,.4,1);
+}
+@keyframes winpop{0%{transform:scale(.6);opacity:0}100%{transform:scale(1);opacity:1}}
+.win-kicker{color:var(--gold);font-size:13px;letter-spacing:2px}
+.win-name{font-size:clamp(30px,8vw,52px);font-weight:850;color:#fff;margin:14px 0 6px;overflow-wrap:anywhere}
+.win-sub{color:var(--muted);font-size:12px;margin-bottom:22px}
+.win-actions{display:flex;flex-direction:column;gap:10px}
+
+#confettiCanvas{position:fixed;inset:0;pointer-events:none;z-index:60}
+
+footer{text-align:center;color:#71869c;font-size:10px;line-height:1.8;margin-top:30px;border-top:1px solid #1c3046;padding-top:16px}
+footer strong{color:var(--gold)}
+footer a{color:var(--cyan);text-decoration:none}
+[hidden]{display:none!important}
+
+@media(min-width:600px){
+  .win-actions{flex-direction:row}
+}
+@media(max-width:360px){
+  .brand h1{font-size:15px}
+  .send-btn{padding:14px 14px}
+}
+</style>
+</head>
+<body>
+<div class="container">
+
+<header>
+  <div class="brand">
+    <div class="logo">⚓</div>
+    <div>
+      <h1>NAVY LUCKY DRAW</h1>
+      <p id="roomLabel">LIVE SPIN &amp; WIN</p>
+    </div>
+  </div>
+  <div class="pill" id="connPill">CONNECTING</div>
+</header>
+
+<!-- ================= PARTICIPANT VIEW ================= -->
+<section id="joinView" hidden>
+  <div class="section-title">
+    <h2>◈ JOIN THE DRAW / ลงชื่อเข้าร่วม</h2>
+    <span id="roomTag"></span>
+  </div>
+
+  <div class="panel">
+    <div class="field-label">YOUR NAME / ชื่อของคุณ</div>
+    <div class="input-row">
+      <input type="text" id="nameInput" maxlength="24" autocomplete="off"
+             placeholder="e.g. Somchai" aria-label="Your name">
+      <button class="send-btn" id="sendBtn">SEND ➤</button>
+    </div>
+    <div class="hint">
+      Press SEND to join. You can send another name later if someone else wants in.
+      <br>กด SEND เพื่อเข้าร่วม สามารถส่งชื่อเพิ่มได้ภายหลัง
+    </div>
+    <div class="msg" id="joinMsg" aria-live="polite"></div>
+  </div>
+
+  <div class="counter-box">
+    <div class="counter-num" id="joinCount">0</div>
+    <div class="counter-label">people in<br>the draw</div>
+  </div>
+
+  <div class="closed-banner" id="closedBanner">
+    🔒 Registration closed / ปิดรับชื่อแล้ว — good luck! โชคดีนะครับ
+  </div>
+</section>
+
+<!-- ================= HOST VIEW ================= -->
+<section id="hostView" hidden>
+
+  <!-- PHASE: OPEN -->
+  <div id="openPhase">
+    <div class="section-title">
+      <h2>◈ HOST CONSOLE / หน้าจอควบคุม</h2>
+      <span id="roomTagHost"></span>
+    </div>
+
+    <div class="panel">
+      <div class="qr-row">
+        <div class="qr-box" id="qrBox"></div>
+        <div class="qr-info">
+          <div class="url" id="joinUrl"></div>
+          <div class="steps">
+            1. Scan the QR or open the link on your phone<br>
+            2. Type your name → SEND<br>
+            3. Names appear here live in real time
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <div class="big-count">
+      <div class="n" id="hostCount">0</div>
+      <div class="l">NAMES JOINED / ชื่อที่เข้าร่วม</div>
+    </div>
+
+    <div class="panel">
+      <div class="field-label">LIVE FEED / ชื่อที่ส่งเข้า</div>
+      <div class="names-grid" id="namesGrid"></div>
+      <div class="empty-hint" id="emptyHint">Waiting for names… กำลังรอชื่อเข้าร่วม</div>
+      <div class="host-controls">
+        <button class="btn gold" id="timesUpBtn" disabled>⏰ TIME'S UP / ปิดรับชื่อ</button>
+        <button class="btn red" id="resetBtnOpen" style="flex:0 0 auto">↺ RESET</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- PHASE: SPIN -->
+  <div id="spinPhase" hidden>
+    <div class="section-title">
+      <h2>◈ THE WHEEL / วงล้อโชคดี</h2>
+      <span>Registration closed 🔒</span>
+    </div>
+
+    <div class="panel">
+      <div class="wheel-wrap">
+        <div class="wheel-stage">
+          <div class="pointer"></div>
+          <canvas id="wheelCanvas"></canvas>
+        </div>
+        <div class="pool-info">
+          <b id="poolCount">0</b> names still in the pool / ชื่อในระบบ
+        </div>
+      </div>
+      <div class="host-controls">
+        <button class="btn gold" id="spinBtn">🎡 SPIN / หมุน!</button>
+        <button class="btn red" id="resetBtnSpin" style="flex:0 0 auto">↺ RESET</button>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- WINNER OVERLAY -->
+<div class="overlay" id="winOverlay" hidden>
+  <div class="win-card">
+    <div class="win-kicker">🎉 LUCKY WINNER / ผู้โชคดี 🎉</div>
+    <div class="win-name" id="winName"></div>
+    <div class="win-sub" id="winSub"></div>
+    <div class="win-actions">
+      <button class="btn gold" id="againBtn">🎡 SPIN NEXT PRIZE / สปินรอบถัดไป</button>
+      <button class="btn cyan" id="finishBtn">✔ FINISH / จบการจับฉลาก</button>
+    </div>
+  </div>
+</div>
+
+<canvas id="confettiCanvas" hidden></canvas>
+
+<footer>
+  <strong>⚓ NAVY LUCKY DRAW</strong><br>
+  Live via public MQTT broker (EMQX / HiveMQ) — demo use only, no password, no data storage.<br>
+  <span id="footLink"></span><br>
+  Host screen: add <strong>?host=1</strong> to the link · Share the plain link with participants.
+</footer>
+
+</div>
+
+<script src="https://cdn.jsdelivr.net/npm/mqtt@5.18.1/dist/mqtt.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/qrcode-generator/1.4.4/qrcode.min.js"></script>
+<script>
+"use strict";
+
+// ========================================
+// CONFIG & STATE
+// ========================================
+
+// HiveMQ public broker first (measured more reliable for message delivery),
+// EMQX public broker as fallback.
+const BROKERS = [
+  "wss://broker.hivemq.com:8884/mqtt",
+  "wss://broker.emqx.io:8084/mqtt"
+];
+
+const params = new URLSearchParams(location.search);
+const isHost = params.get("host") === "1";
+let room = (params.get("room") || "main").toLowerCase().replace(/[^a-z0-9-]/g, "").slice(0, 32) || "main";
+params.set("room", room);
+
+const TOPIC_NAMES = "rtnd-demo/luckydraw/" + room + "/names";
+const TOPIC_CTRL  = "rtnd-demo/luckydraw/" + room + "/ctrl";
+
+let client = null;
+let brokerIdx = 0;
+let switchingBroker = false;
+let offlineCount = 0;
+
+const $ = id => document.getElementById(id);
+
+// Host state
+let names = [];        // all joined names
+let pool = [];         // remaining names for spinning
+let phase = "open";    // open | spin
+let spinning = false;
+let wheelRot = 0;      // cumulative rotation (radians)
+let lastTickIdx = 0;
+let spinCount = 0;
+
+// ========================================
+// VIEW SETUP
+// ========================================
+
+$("roomLabel").textContent = "ROOM: " + room.toUpperCase();
+
+if (isHost) {
+  $("hostView").hidden = false;
+  $("roomTagHost").textContent = "ROOM " + room.toUpperCase();
+  const joinUrl = location.origin + location.pathname + "?room=" + encodeURIComponent(room);
+  $("joinUrl").textContent = joinUrl;
+  $("footLink").innerHTML = '<a href="' + joinUrl + '">Participant link ↗</a>';
+  renderQR(joinUrl);
+} else {
+  $("joinView").hidden = false;
+  $("roomTag").textContent = "ROOM " + room.toUpperCase();
+  $("footLink").innerHTML =
+    '<a href="' + location.pathname + "?room=" + encodeURIComponent(room) + '&host=1">Open host screen ↗</a>';
+  $("nameInput").focus();
+}
+
+function renderQR(url) {
+  try {
+    if (typeof qrcode !== "function") throw new Error("no lib");
+    const qr = qrcode(0, "M");
+    qr.addData(url);
+    qr.make();
+    const n = qr.getModuleCount(), quiet = 2, total = n + quiet * 2, px = 6;
+    const c = document.createElement("canvas");
+    c.width = total * px; c.height = total * px;
+    const ctx = c.getContext("2d");
+    ctx.fillStyle = "#ffffff";
+    ctx.fillRect(0, 0, c.width, c.height);
+    ctx.fillStyle = "#071426";
+    for (let r = 0; r < n; r++)
+      for (let col = 0; col < n; col++)
+        if (qr.isDark(r, col))
+          ctx.fillRect((col + quiet) * px, (r + quiet) * px, px, px);
+    $("qrBox").appendChild(c);
+  } catch (e) {
+    $("qrBox").innerHTML = '<div style="color:#071426;font-size:10px;text-align:center">QR<br>unavailable</div>';
+  }
+}
+
+// ========================================
+// MQTT CONNECTION (with broker fallback)
+// ========================================
+
+function setConn(text, cls) {
+  const p = $("connPill");
+  p.textContent = text;
+  p.className = "pill" + (cls ? " " + cls : "");
+  p.title = "Broker: " + BROKERS[brokerIdx];
+}
+
+function connect() {
+  if (switchingBroker) return;
+  setConn("CONNECTING");
+  // Note: if this page fails over to a different broker than the host screen
+  // (only during a partial broker outage), names will not cross over.
+  // Refresh both pages to re-sync on the same broker.
+
+  client = mqtt.connect(BROKERS[brokerIdx], {
+    clientId: "rtnd_" + room + "_" + Math.random().toString(16).slice(2, 10),
+    clean: true,
+    keepalive: 30,
+    reconnectPeriod: 3000,
+    connectTimeout: 8000
+  });
+
+  client.on("connect", () => {
+    offlineCount = 0;
+    setConn("LIVE", "live");
+    client.subscribe([TOPIC_NAMES, TOPIC_CTRL], { qos: 0 });
+  });
+
+  client.on("message", (topic, payload) => {
+    let msg;
+    try { msg = JSON.parse(payload.toString()); } catch (e) { return; }
+    if (topic === TOPIC_NAMES) onNameMessage(msg);
+    else if (topic === TOPIC_CTRL) onCtrlMessage(msg);
+  });
+
+  client.on("error", () => { /* handled by offline */ });
+
+  client.on("offline", () => {
+    if (switchingBroker) return;
+    // Let mqtt.js auto-reconnect on the same broker a few times first —
+    // switching too eagerly can split host and participants across brokers.
+    offlineCount++;
+    if (offlineCount < 4) return;
+    switchingBroker = true;
+    setConn("SWITCHING…");
+    try { client.end(true); } catch (e) {}
+    brokerIdx = (brokerIdx + 1) % BROKERS.length;
+    setTimeout(() => { switchingBroker = false; connect(); }, 800);
+  });
+}
+
+function publish(topic, obj, retain, cb) {
+  if (client && client.connected) {
+    client.publish(topic, JSON.stringify(obj), { qos: 0, retain: !!retain }, cb || function () {});
+  } else if (cb) {
+    cb(new Error("not connected"));
+  }
+}
+
+connect();
+
+// ========================================
+// MESSAGE HANDLERS
+// ========================================
+
+function onNameMessage(msg) {
+  if (msg.t !== "join" || typeof msg.name !== "string") return;
+  const name = msg.name.trim().slice(0, 24);
+  if (!name) return;
+
+  if (isHost) {
+    if (phase !== "open") return; // ignore late joins after TIME'S UP
+    names.push(name);
+    addChip(name);
+    updateHostCount();
+    // Retained so late joiners immediately see the current count.
+    publish(TOPIC_CTRL, { t: "count", n: names.length }, true);
+  }
+}
+
+function onCtrlMessage(msg) {
+  if (!isHost) {
+    if (msg.t === "count" && Number.isFinite(msg.n)) {
+      $("joinCount").textContent = msg.n;
+    } else if (msg.t === "closed") {
+      $("closedBanner").classList.add("show");
+    } else if (msg.t === "reset") {
+      $("closedBanner").classList.remove("show");
+      $("joinCount").textContent = "0";
+    }
+    return;
+  }
+  // Host: ignore echoes of its own control messages.
+}
+
+// ========================================
+// PARTICIPANT VIEW
+// ========================================
+
+$("sendBtn").addEventListener("click", sendName);
+$("nameInput").addEventListener("keydown", e => {
+  if (e.key === "Enter") sendName();
+});
+
+function sendName() {
+  const input = $("nameInput");
+  const name = input.value.trim().slice(0, 24);
+  const msg = $("joinMsg");
+
+  if (!name) {
+    msg.textContent = "Please type your name first / กรุณากรอกชื่อก่อน";
+    msg.className = "msg error";
+    input.focus();
+    return;
+  }
+  if (!client || !client.connected) {
+    msg.textContent = "Not connected yet, try again in a second… / กำลังเชื่อมต่อ";
+    msg.className = "msg error";
+    return;
+  }
+
+  const btn = $("sendBtn");
+  btn.disabled = true;
+
+  publish(TOPIC_NAMES, { t: "join", name: name, ts: Date.now() }, false, function (err) {
+    btn.disabled = false;
+    if (err) {
+      msg.textContent = "Send failed — please try again. / ส่งไม่สำเร็จ กรุณาลองใหม่";
+      msg.className = "msg error";
+      return;
+    }
+    msg.textContent = "✓ Welcome aboard, " + name + "! You're in the draw. / คุณ " + name + " เข้าร่วมแล้ว";
+    msg.className = "msg ok";
+    input.value = "";
+    input.focus();
+  });
+}
+
+// ========================================
+// HOST — OPEN PHASE
+// ========================================
+
+function addChip(name, isWinner) {
+  const grid = $("namesGrid");
+  const chip = document.createElement("span");
+  chip.className = "chip" + (isWinner ? " win" : "");
+  chip.textContent = name;
+  grid.appendChild(chip);
+  grid.scrollTop = grid.scrollHeight;
+}
+
+function updateHostCount() {
+  $("hostCount").textContent = names.length;
+  $("emptyHint").hidden = names.length > 0;
+  $("timesUpBtn").disabled = names.length === 0;
+}
+
+$("timesUpBtn").addEventListener("click", () => {
+  if (names.length === 0) return;
+  phase = "spin";
+  pool = names.slice();
+  publish(TOPIC_CTRL, { t: "closed" });
+  $("openPhase").hidden = true;
+  $("spinPhase").hidden = false;
+  updatePoolInfo();
+  drawWheel();
+});
+
+function resetRound() {
+  names = [];
+  pool = [];
+  phase = "open";
+  spinning = false;
+  wheelRot = 0;
+  spinCount = 0;
+  $("namesGrid").innerHTML = "";
+  updateHostCount();
+  $("spinPhase").hidden = true;
+  $("openPhase").hidden = false;
+  $("winOverlay").hidden = true;
+  publish(TOPIC_CTRL, { t: "reset" });
+  publish(TOPIC_CTRL, { t: "count", n: 0 }, true);
+}
+
+$("resetBtnOpen").addEventListener("click", () => {
+  if (names.length === 0 || confirm("Reset the round and clear all names? / ล้างรายชื่อทั้งหมด?")) {
+    resetRound();
+  }
+});
+$("resetBtnSpin").addEventListener("click", () => {
+  if (confirm("Reset the round? Winners will be cleared too. / ล้างรอบและผลรางวัล?")) {
+    resetRound();
+  }
+});
+
+// ========================================
+// HOST — WHEEL
+// ========================================
+
+const wheelCanvas = $("wheelCanvas");
+const wctx = wheelCanvas.getContext("2d");
+
+function setupWheelCanvas() {
+  const stage = wheelCanvas.parentElement;
+  const size = Math.min(stage.clientWidth, 420);
+  const dpr = window.devicePixelRatio || 1;
+  wheelCanvas.width = size * dpr;
+  wheelCanvas.height = size * dpr;
+  wctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+  return size;
+}
+
+const SEG_A = [
+  { bg: "#16324f", fg: "#e8bd63" },
+  { bg: "#0f2438", fg: "#48d9e8" }
+];
+
+function drawWheel() {
+  const size = setupWheelCanvas();
+  const cx = size / 2, cy = size / 2, R = size / 2 - 8;
+  const n = pool.length;
+
+  wctx.clearRect(0, 0, size, size);
+  if (n === 0) return;
+
+  const seg = (Math.PI * 2) / n;
+
+  wctx.save();
+  wctx.translate(cx, cy);
+  wctx.rotate(wheelRot);
+
+  for (let i = 0; i < n; i++) {
+    const a0 = -Math.PI / 2 + i * seg;
+    const a1 = a0 + seg;
+    wctx.beginPath();
+    wctx.moveTo(0, 0);
+    wctx.arc(0, 0, R, a0, a1);
+    wctx.closePath();
+    wctx.fillStyle = SEG_A[i % 2].bg;
+    wctx.fill();
+    wctx.strokeStyle = "#2b4a6b";
+    wctx.lineWidth = 1;
+    wctx.stroke();
+
+    // Name label
+    wctx.save();
+    wctx.rotate(a0 + seg / 2);
+    wctx.textAlign = "right";
+    wctx.textBaseline = "middle";
+    let fs = 15;
+    if (n > 20) fs = 10; else if (n > 12) fs = 12; else if (n > 7) fs = 13;
+    wctx.font = "650 " + fs + "px system-ui, sans-serif";
+    wctx.fillStyle = SEG_A[i % 2].fg;
+    let label = pool[i];
+    if (label.length > 14) label = label.slice(0, 13) + "…";
+    wctx.fillText(label, R - 16, 0);
+    wctx.restore();
+  }
+
+  // Hub
+  wctx.beginPath();
+  wctx.arc(0, 0, Math.max(18, R * 0.12), 0, Math.PI * 2);
+  wctx.fillStyle = "#e8bd63";
+  wctx.fill();
+  wctx.restore();
+}
+
+function updatePoolInfo() {
+  $("poolCount").textContent = pool.length;
+  $("spinBtn").disabled = pool.length === 0 || spinning;
+}
+
+// ========================================
+// SPIN LOGIC
+// ========================================
+
+$("spinBtn").addEventListener("click", startSpin);
+
+function startSpin() {
+  if (spinning || pool.length === 0) return;
+  spinning = true;
+  ensureAudio();
+  updatePoolInfo();
+
+  const n = pool.length;
+  const seg = (Math.PI * 2) / n;
+  const idx = Math.floor(Math.random() * n);
+
+  // Target: put segment idx center under the top pointer (with jitter).
+  const jitter = (Math.random() - 0.5) * seg * 0.7;
+  const target = -(idx + 0.5) * seg + jitter;
+  const T = Math.PI * 2;
+  const delta = ((target - wheelRot) % T + T) % T;
+  const totalRot = wheelRot + 5 * T + delta;
+
+  const duration = 5200 + Math.min(n, 30) * 60;
+  const startRot = wheelRot;
+  const startT = performance.now();
+  lastTickIdx = tickIndex(wheelRot, seg);
+
+  function frame(now) {
+    const p = Math.min(1, (now - startT) / duration);
+    const eased = 1 - Math.pow(1 - p, 4);
+    wheelRot = startRot + (totalRot - startRot) * eased;
+
+    const ti = tickIndex(wheelRot, seg);
+    if (ti !== lastTickIdx) {
+      lastTickIdx = ti;
+      playTick();
+    }
+
+    drawWheel();
+
+    if (p < 1) {
+      requestAnimationFrame(frame);
+    } else {
+      wheelRot = totalRot;
+      drawWheel();
+      announceWinner(pool.splice(idx, 1)[0]);
+    }
+  }
+  requestAnimationFrame(frame);
+}
+
+function tickIndex(rot, seg) {
+  const T = Math.PI * 2;
+  const pos = ((-rot) % T + T) % T;
+  return Math.floor(pos / seg);
+}
+
+function announceWinner(winner) {
+  spinning = false;
+  spinCount++;
+  updatePoolInfo();
+
+  $("winName").textContent = winner;
+  $("winSub").textContent = pool.length > 0
+    ? "Prize #" + spinCount + " · " + pool.length + " names still in the pool"
+    : "Prize #" + spinCount + " · That's everyone! 🎊";
+  $("againBtn").style.display = pool.length > 0 ? "" : "none";
+  $("winOverlay").hidden = false;
+
+  playWin();
+  launchConfetti();
+
+  // Mark winner chip visually if user goes back (cosmetic; pool already updated).
+  const chips = $("namesGrid").querySelectorAll(".chip");
+  if (chips.length) chips[chips.length - 1].classList.add("win");
+}
+
+$("againBtn").addEventListener("click", () => {
+  $("winOverlay").hidden = true;
+  updatePoolInfo();
+  drawWheel();
+});
+
+$("finishBtn").addEventListener("click", () => {
+  resetRound();
+});
+
+window.addEventListener("resize", () => {
+  if (!$("spinPhase").hidden) drawWheel();
+});
+
+// ========================================
+// AUDIO (Web Audio, no files)
+// ========================================
+
+let audioCtx = null;
+
+function ensureAudio() {
+  if (!audioCtx) {
+    try { audioCtx = new (window.AudioContext || window.webkitAudioContext)(); }
+    catch (e) { audioCtx = null; }
+  }
+  if (audioCtx && audioCtx.state === "suspended") audioCtx.resume();
+}
+
+function playTick() {
+  if (!audioCtx) return;
+  const t = audioCtx.currentTime;
+  const osc = audioCtx.createOscillator();
+  const gain = audioCtx.createGain();
+  osc.type = "square";
+  osc.frequency.value = 850;
+  gain.gain.setValueAtTime(0.0001, t);
+  gain.gain.exponentialRampToValueAtTime(0.07, t + 0.004);
+  gain.gain.exponentialRampToValueAtTime(0.0001, t + 0.05);
+  osc.connect(gain).connect(audioCtx.destination);
+  osc.start(t);
+  osc.stop(t + 0.06);
+}
+
+function playWin() {
+  if (!audioCtx) return;
+  const notes = [523.25, 659.25, 783.99, 1046.5];
+  notes.forEach((f, i) => {
+    const t = audioCtx.currentTime + i * 0.13;
+    const osc = audioCtx.createOscillator();
+    const gain = audioCtx.createGain();
+    osc.type = "triangle";
+    osc.frequency.value = f;
+    gain.gain.setValueAtTime(0.0001, t);
+    gain.gain.exponentialRampToValueAtTime(0.16, t + 0.02);
+    gain.gain.exponentialRampToValueAtTime(0.0001, t + 0.35);
+    osc.connect(gain).connect(audioCtx.destination);
+    osc.start(t);
+    osc.stop(t + 0.4);
+  });
+}
+
+// ========================================
+// CONFETTI
+// ========================================
+
+function launchConfetti() {
+  const canvas = $("confettiCanvas");
+  const ctx = canvas.getContext("2d");
+  canvas.hidden = false;
+  canvas.width = window.innerWidth;
+  canvas.height = window.innerHeight;
+
+  const colors = ["#e8bd63", "#48d9e8", "#edf5ff", "#4cdb9b", "#ff7777"];
+  const parts = [];
+  for (let i = 0; i < 160; i++) {
+    parts.push({
+      x: canvas.width / 2 + (Math.random() - 0.5) * canvas.width * 0.5,
+      y: canvas.height * 0.35 + (Math.random() - 0.5) * 100,
+      vx: (Math.random() - 0.5) * 9,
+      vy: -Math.random() * 10 - 3,
+      w: 5 + Math.random() * 6,
+      h: 8 + Math.random() * 8,
+      rot: Math.random() * Math.PI,
+      vr: (Math.random() - 0.5) * 0.3,
+      color: colors[Math.floor(Math.random() * colors.length)]
+    });
+  }
+
+  const start = performance.now();
+  function frame(now) {
+    ctx.clearRect(0, 0, canvas.width, canvas.height);
+    let alive = false;
+    for (const p of parts) {
+      p.vy += 0.22;
+      p.x += p.vx;
+      p.y += p.vy;
+      p.rot += p.vr;
+      if (p.y < canvas.height + 30) alive = true;
+      ctx.save();
+      ctx.translate(p.x, p.y);
+      ctx.rotate(p.rot);
+      ctx.fillStyle = p.color;
+      ctx.fillRect(-p.w / 2, -p.h / 2, p.w, p.h);
+      ctx.restore();
+    }
+    if (alive && now - start < 4000) {
+      requestAnimationFrame(frame);
+    } else {
+      ctx.clearRect(0, 0, canvas.width, canvas.height);
+      canvas.hidden = true;
+    }
+  }
+  requestAnimationFrame(frame);
+}
+</script>
+</body>
+</html>
