@@ -1,0 +1,1170 @@
+
+<!DOCTYPE html>
+<html lang="th">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#071426">
+<meta name="description" content="Thai Navy FX Watch - Live Thai Baht currency converter and exchange rate monitor.">
+<title>Thai Navy FX Watch</title>
+
+<style>
+:root {
+  --bg: #06101e;
+  --panel: #0d1d32;
+  --panel2: #112640;
+  --border: #203b59;
+  --gold: #e8bd63;
+  --cyan: #48d9e8;
+  --text: #edf5ff;
+  --muted: #8da4bd;
+  --green: #4cdb9b;
+  --red: #ff7777;
+  --radius: 16px;
+}
+
+* {
+  box-sizing: border-box;
+}
+
+body {
+  margin: 0;
+  min-height: 100vh;
+  background:
+    radial-gradient(ellipse at 50% -20%, #19395a 0%, transparent 55%),
+    var(--bg);
+  color: var(--text);
+  font-family: system-ui, -apple-system, "Segoe UI", sans-serif;
+  padding: 0 14px 30px;
+}
+
+button, input {
+  font: inherit;
+}
+
+button {
+  cursor: pointer;
+}
+
+.container {
+  max-width: 760px;
+  margin: auto;
+}
+
+/* HEADER */
+
+header {
+  padding: 26px 4px 20px;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+}
+
+.brand {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+}
+
+.logo {
+  width: 46px;
+  height: 46px;
+  border: 1px solid var(--gold);
+  border-radius: 12px;
+  display: grid;
+  place-items: center;
+  color: var(--gold);
+  font-size: 23px;
+  background: #132944;
+}
+
+.brand h1 {
+  font-size: 18px;
+  margin: 0;
+  letter-spacing: 1px;
+}
+
+.brand p {
+  color: var(--muted);
+  font-size: 11px;
+  margin: 3px 0 0;
+  letter-spacing: 1.5px;
+}
+
+.live {
+  font-size: 10px;
+  color: var(--green);
+  border: 1px solid #286c57;
+  background: #102c2b;
+  border-radius: 30px;
+  padding: 6px 10px;
+  white-space: nowrap;
+}
+
+.live::before {
+  content: "";
+  display: inline-block;
+  width: 7px;
+  height: 7px;
+  background: var(--green);
+  border-radius: 50%;
+  margin-right: 6px;
+}
+
+/* STATUS */
+
+.status {
+  background: #10243a;
+  border: 1px solid var(--border);
+  border-radius: 10px;
+  padding: 12px 14px;
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 10px;
+  margin-bottom: 18px;
+}
+
+.status-info {
+  min-width: 0;
+}
+
+.status-label {
+  color: var(--muted);
+  font-size: 11px;
+}
+
+.updated {
+  font-size: 12px;
+  margin-top: 3px;
+}
+
+.refresh {
+  border: 1px solid var(--gold);
+  color: var(--gold);
+  background: transparent;
+  padding: 9px 13px;
+  border-radius: 9px;
+  font-size: 12px;
+  font-weight: 600;
+  white-space: nowrap;
+}
+
+.refresh:active {
+  background: #24344a;
+}
+
+.refresh:disabled {
+  opacity: .5;
+  cursor: wait;
+}
+
+/* SECTION */
+
+.section-title {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  margin: 24px 2px 12px;
+}
+
+.section-title h2 {
+  margin: 0;
+  font-size: 15px;
+  letter-spacing: .3px;
+}
+
+.section-title span {
+  color: var(--muted);
+  font-size: 11px;
+}
+
+/* CONVERTER */
+
+.converter {
+  background: linear-gradient(145deg, #122943, #0b1b2e);
+  border: 1px solid #31516e;
+  border-radius: var(--radius);
+  padding: 18px;
+  box-shadow: 0 12px 35px #0005;
+}
+
+.converter-top {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  margin-bottom: 16px;
+}
+
+.converter-top strong {
+  color: var(--gold);
+  font-size: 13px;
+}
+
+.direction {
+  border: 1px solid var(--cyan);
+  background: #102f42;
+  color: var(--cyan);
+  border-radius: 30px;
+  padding: 8px 12px;
+  font-size: 11px;
+}
+
+.field-label {
+  font-size: 11px;
+  color: var(--muted);
+  margin-bottom: 7px;
+}
+
+.amount-box {
+  background: #071727;
+  border: 1px solid #294761;
+  border-radius: 12px;
+  padding: 12px;
+}
+
+.amount-box input {
+  width: 100%;
+  background: transparent;
+  border: 0;
+  outline: none;
+  color: white;
+  font-size: 27px;
+  font-weight: 700;
+  min-width: 0;
+}
+
+.amount-box input::placeholder {
+  color: #536b84;
+}
+
+.currency-name {
+  color: var(--cyan);
+  font-size: 12px;
+  margin-top: 5px;
+}
+
+.presets {
+  display: flex;
+  gap: 7px;
+  flex-wrap: wrap;
+  margin: 12px 0 17px;
+}
+
+.preset {
+  flex: 1;
+  min-width: 52px;
+  border: 1px solid var(--border);
+  background: #132a41;
+  color: #b9cde0;
+  padding: 8px 4px;
+  border-radius: 8px;
+  font-size: 11px;
+}
+
+.preset.active {
+  color: var(--gold);
+  border-color: var(--gold);
+  background: #302a1e;
+}
+
+.swap-row {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  margin: 12px 0;
+}
+
+.swap-line {
+  flex: 1;
+  height: 1px;
+  background: var(--border);
+}
+
+.swap-icon {
+  color: var(--gold);
+  font-size: 18px;
+}
+
+.result-box {
+  background: #071b29;
+  border: 1px solid #286477;
+  border-radius: 12px;
+  padding: 15px;
+}
+
+.result-label {
+  color: var(--muted);
+  font-size: 11px;
+}
+
+.result {
+  color: var(--cyan);
+  font-size: 32px;
+  font-weight: 750;
+  overflow-wrap: anywhere;
+  margin: 5px 0;
+}
+
+.result-currency {
+  font-size: 12px;
+  color: var(--cyan);
+}
+
+.rate-note {
+  color: var(--muted);
+  font-size: 11px;
+  margin-top: 12px;
+  line-height: 1.6;
+}
+
+/* CURRENCY CARDS */
+
+.currency-grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 10px;
+}
+
+.currency-card {
+  background: linear-gradient(145deg, #10243b, #0b192b);
+  border: 1px solid var(--border);
+  border-radius: 13px;
+  padding: 13px;
+  text-align: left;
+  color: var(--text);
+  transition: border .2s, transform .15s;
+  min-width: 0;
+}
+
+.currency-card:active {
+  transform: scale(.98);
+}
+
+.currency-card.selected {
+  border: 1px solid var(--gold);
+  box-shadow: inset 0 0 15px #e8bd6310;
+}
+
+.card-top {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+}
+
+.flag {
+  font-size: 23px;
+}
+
+.code {
+  font-size: 15px;
+  font-weight: 750;
+  color: var(--gold);
+}
+
+.country {
+  color: var(--muted);
+  font-size: 10px;
+  margin-top: 4px;
+}
+
+.card-rate {
+  font-size: 12px;
+  margin-top: 12px;
+  color: #dbe8f5;
+  overflow-wrap: anywhere;
+}
+
+.card-converted {
+  font-size: 13px;
+  color: var(--cyan);
+  margin-top: 6px;
+  font-weight: 650;
+  overflow-wrap: anywhere;
+}
+
+.card-hint {
+  color: var(--muted);
+  font-size: 9px;
+  margin-top: 8px;
+}
+
+/* COPY */
+
+.copy-button {
+  width: 100%;
+  margin-top: 20px;
+  padding: 15px;
+  background: linear-gradient(100deg, #d4a84e, #f1d38b);
+  color: #14243a;
+  border: 0;
+  border-radius: 12px;
+  font-weight: 750;
+  font-size: 14px;
+}
+
+.copy-button:active {
+  transform: scale(.99);
+}
+
+.message {
+  margin-top: 12px;
+  text-align: center;
+  font-size: 12px;
+  color: var(--muted);
+  min-height: 20px;
+}
+
+/* FOOTER */
+
+footer {
+  text-align: center;
+  color: #71869c;
+  font-size: 10px;
+  line-height: 1.8;
+  margin-top: 30px;
+  border-top: 1px solid #1c3046;
+  padding-top: 16px;
+}
+
+footer strong {
+  color: var(--gold);
+}
+
+.error {
+  color: var(--red);
+}
+
+.loading {
+  opacity: .55;
+}
+
+@media (min-width: 600px) {
+  .currency-grid {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+  }
+}
+
+@media (max-width: 360px) {
+  body {
+    padding-left: 9px;
+    padding-right: 9px;
+  }
+
+  .brand h1 {
+    font-size: 15px;
+  }
+
+  .currency-grid {
+    gap: 7px;
+  }
+
+  .currency-card {
+    padding: 10px;
+  }
+
+  .result {
+    font-size: 27px;
+  }
+}
+</style>
+</head>
+
+<body>
+<div class="container">
+
+<header>
+  <div class="brand">
+    <div class="logo">⚓</div>
+    <div>
+      <h1>THAI NAVY FX WATCH</h1>
+      <p>CURRENCY INTELLIGENCE SYSTEM</p>
+    </div>
+  </div>
+  <div class="live" id="liveBadge">CONNECTING</div>
+</header>
+
+<div class="status">
+  <div class="status-info">
+    <div class="status-label">LAST UPDATED / อัปเดตล่าสุด</div>
+    <div class="updated" id="updated">กำลังเชื่อมต่อ...</div>
+  </div>
+  <button class="refresh" id="refreshBtn" onclick="fetchRates()">
+    ↻ Refresh
+  </button>
+</div>
+
+<div class="section-title">
+  <h2>◈ THB CURRENCY CONVERTER</h2>
+  <span>เครื่องมือแปลงสกุลเงิน</span>
+</div>
+
+<section class="converter">
+
+  <div class="converter-top">
+    <strong>EXCHANGE CALCULATOR</strong>
+    <button class="direction" id="directionBtn" onclick="toggleDirection()">
+      ⇄ THB → Foreign
+    </button>
+  </div>
+
+  <div class="field-label" id="inputLabel">YOU SEND / จำนวนเงินต้นทาง</div>
+
+  <div class="amount-box">
+    <input
+      type="number"
+      id="amount"
+      value="1000"
+      min="0"
+      step="any"
+      inputmode="decimal"
+      aria-label="Amount to convert"
+      oninput="updateConverter()"
+    >
+    <div class="currency-name" id="inputCurrency">🇹🇭 THB - Thai Baht</div>
+  </div>
+
+  <div class="presets" id="presets">
+    <button class="preset" onclick="setAmount(100)">100</button>
+    <button class="preset" onclick="setAmount(500)">500</button>
+    <button class="preset active" onclick="setAmount(1000)">1,000</button>
+    <button class="preset" onclick="setAmount(5000)">5,000</button>
+    <button class="preset" onclick="setAmount(10000)">10,000</button>
+  </div>
+
+  <div class="swap-row">
+    <div class="swap-line"></div>
+    <div class="swap-icon">⇅</div>
+    <div class="swap-line"></div>
+  </div>
+
+  <div class="result-box">
+    <div class="result-label">YOU RECEIVE / จำนวนเงินที่ได้รับ</div>
+    <div class="result" id="result">—</div>
+    <div class="result-currency" id="resultCurrency">Select a currency</div>
+  </div>
+
+  <div class="rate-note" id="rateNote">
+    เลือกสกุลเงินจากรายการด้านล่างเพื่อเริ่มต้น
+    <br>
+    Select a currency below to begin.
+  </div>
+
+</section>
+
+<div class="section-title">
+  <h2>◈ LIVE EXCHANGE RATES</h2>
+  <span>แตะเพื่อเลือกสกุลเงิน</span>
+</div>
+
+<div class="currency-grid" id="currencyGrid">
+
+  <button class="currency-card" data-code="USD" onclick="selectCurrency('USD')">
+    <div class="card-top"><span class="flag">🇺🇸</span><span class="code">USD</span></div>
+    <div class="country">US Dollar / ดอลลาร์สหรัฐ</div>
+    <div class="card-rate">Loading...</div>
+    <div class="card-converted">—</div>
+    <div class="card-hint">TAP TO SELECT ↗</div>
+  </button>
+
+  <button class="currency-card" data-code="JPY" onclick="selectCurrency('JPY')">
+    <div class="card-top"><span class="flag">🇯🇵</span><span class="code">JPY</span></div>
+    <div class="country">Japanese Yen / เยนญี่ปุ่น</div>
+    <div class="card-rate">Loading...</div>
+    <div class="card-converted">—</div>
+    <div class="card-hint">TAP TO SELECT ↗</div>
+  </button>
+
+  <button class="currency-card" data-code="EUR" onclick="selectCurrency('EUR')">
+    <div class="card-top"><span class="flag">🇪🇺</span><span class="code">EUR</span></div>
+    <div class="country">Euro / ยูโร</div>
+    <div class="card-rate">Loading...</div>
+    <div class="card-converted">—</div>
+    <div class="card-hint">TAP TO SELECT ↗</div>
+  </button>
+
+  <button class="currency-card" data-code="GBP" onclick="selectCurrency('GBP')">
+    <div class="card-top"><span class="flag">🇬🇧</span><span class="code">GBP</span></div>
+    <div class="country">British Pound / ปอนด์อังกฤษ</div>
+    <div class="card-rate">Loading...</div>
+    <div class="card-converted">—</div>
+    <div class="card-hint">TAP TO SELECT ↗</div>
+  </button>
+
+  <button class="currency-card" data-code="SGD" onclick="selectCurrency('SGD')">
+    <div class="card-top"><span class="flag">🇸🇬</span><span class="code">SGD</span></div>
+    <div class="country">Singapore Dollar / ดอลลาร์สิงคโปร์</div>
+    <div class="card-rate">Loading...</div>
+    <div class="card-converted">—</div>
+    <div class="card-hint">TAP TO SELECT ↗</div>
+  </button>
+
+  <button class="currency-card" data-code="CNY" onclick="selectCurrency('CNY')">
+    <div class="card-top"><span class="flag">🇨🇳</span><span class="code">CNY</span></div>
+    <div class="country">Chinese Yuan / หยวนจีน</div>
+    <div class="card-rate">Loading...</div>
+    <div class="card-converted">—</div>
+    <div class="card-hint">TAP TO SELECT ↗</div>
+  </button>
+
+  <button class="currency-card" data-code="KRW" onclick="selectCurrency('KRW')">
+    <div class="card-top"><span class="flag">🇰🇷</span><span class="code">KRW</span></div>
+    <div class="country">South Korean Won / วอนเกาหลี</div>
+    <div class="card-rate">Loading...</div>
+    <div class="card-converted">—</div>
+    <div class="card-hint">TAP TO SELECT ↗</div>
+  </button>
+
+</div>
+
+<button class="copy-button" onclick="copySummary()">
+  ▣ คัดลอกสรุปเรท (COPY SUMMARY)
+</button>
+
+<div class="message" id="message" aria-live="polite"></div>
+
+<footer>
+  <strong>⚓ THAI NAVY FX WATCH</strong>
+  <br>
+  DATA SOURCE: EXCHANGERATE-API
+  <br>
+  Rates are indicative reference rates, not guaranteed transaction prices.
+  <br>
+  อัตราแลกเปลี่ยนอาจแตกต่างจากเรทของธนาคารหรือผู้ให้บริการจริง
+  <br>
+  All times displayed in Thailand Time (GMT+7).
+</footer>
+
+</div>
+
+<script>
+"use strict";
+
+// ========================================
+// CONFIGURATION
+// ========================================
+
+const API_URL = "https://open.er-api.com/v6/latest/THB";
+
+const currencies = {
+  USD: { flag: "🇺🇸", name: "US Dollar", thai: "ดอลลาร์สหรัฐ" },
+  JPY: { flag: "🇯🇵", name: "Japanese Yen", thai: "เยนญี่ปุ่น" },
+  EUR: { flag: "🇪🇺", name: "Euro", thai: "ยูโร" },
+  GBP: { flag: "🇬🇧", name: "British Pound", thai: "ปอนด์อังกฤษ" },
+  SGD: { flag: "🇸🇬", name: "Singapore Dollar", thai: "ดอลลาร์สิงคโปร์" },
+  CNY: { flag: "🇨🇳", name: "Chinese Yuan", thai: "หยวนจีน" },
+  KRW: { flag: "🇰🇷", name: "South Korean Won", thai: "วอนเกาหลี" }
+};
+
+let rates = null;
+let selectedCurrency = "USD";
+let reverseDirection = false;
+let lastUpdated = null;
+let loading = false;
+
+// ========================================
+// ELEMENT HELPERS
+// ========================================
+
+const $ = id => document.getElementById(id);
+
+function numberFormat(value, digits = 2) {
+  if (!Number.isFinite(value)) return "—";
+
+  return new Intl.NumberFormat("en-US", {
+    minimumFractionDigits: digits,
+    maximumFractionDigits: digits
+  }).format(value);
+}
+
+function setMessage(text, error = false) {
+  $("message").textContent = text;
+  $("message").className = error ? "message error" : "message";
+}
+
+// ========================================
+// FETCH LIVE RATES
+// ========================================
+
+async function fetchRates() {
+
+  if (loading) return;
+
+  loading = true;
+
+  const refreshBtn = $("refreshBtn");
+  const badge = $("liveBadge");
+
+  refreshBtn.disabled = true;
+  refreshBtn.textContent = "↻ Loading...";
+  badge.textContent = "UPDATING";
+
+  try {
+
+    const response = await fetch(API_URL, {
+      method: "GET",
+      cache: "no-store",
+      headers: {
+        "Accept": "application/json"
+      }
+    });
+
+    if (!response.ok) {
+      throw new Error("HTTP " + response.status);
+    }
+
+    const data = await response.json();
+
+    if (data.result !== "success" || !data.rates || !data.time_last_update_unix) {
+      throw new Error(data["error-type"] || "Invalid API response");
+    }
+
+    // API provides foreign currency units per 1 THB.
+    rates = data.rates;
+
+    lastUpdated = data.time_last_update_unix;
+
+    updateTimestamp();
+
+    badge.textContent = "LIVE DATA";
+    badge.style.color = "var(--green)";
+
+    updateConverter();
+    updateCards();
+
+    setMessage("อัปเดตข้อมูลสำเร็จ / Exchange rates updated.");
+
+  } catch (error) {
+
+    console.error("FX API error:", error);
+
+    if (rates) {
+      badge.textContent = "STALE DATA";
+      $("updated").textContent =
+        "ไม่สามารถอัปเดตได้ / Showing previous data";
+
+      setMessage(
+        "ไม่สามารถเชื่อมต่อได้ กำลังแสดงข้อมูลเดิม / Connection failed. Showing previous rates.",
+        true
+      );
+
+      updateConverter();
+      updateCards();
+
+    } else {
+      badge.textContent = "OFFLINE";
+      $("updated").textContent =
+        "ไม่สามารถโหลดข้อมูลได้ / Data unavailable";
+
+      $("result").textContent = "Unavailable";
+
+      setMessage(
+        "ไม่สามารถโหลดเรทได้ กรุณาตรวจสอบอินเทอร์เน็ตแล้วลองใหม่ / Please check your internet connection and retry.",
+        true
+      );
+    }
+
+  } finally {
+
+    loading = false;
+    refreshBtn.disabled = false;
+    refreshBtn.textContent = "↻ Refresh";
+
+  }
+}
+
+// ========================================
+// TIMESTAMP - THAILAND TIME GMT+7
+// ========================================
+
+function updateTimestamp() {
+
+  if (!lastUpdated) return;
+
+  const date = new Date(lastUpdated * 1000);
+
+  $("updated").textContent =
+    date.toLocaleString("en-GB", {
+      timeZone: "Asia/Bangkok",
+      day: "2-digit",
+      month: "short",
+      year: "numeric",
+      hour: "2-digit",
+      minute: "2-digit",
+      second: "2-digit",
+      hour12: false
+    }) + " (GMT+7)";
+}
+
+// ========================================
+// CONVERTER
+// ========================================
+
+function getAmount() {
+  const value = parseFloat($("amount").value);
+  return Number.isFinite(value) && value >= 0 ? value : 0;
+}
+
+function getRate(code) {
+  if (!rates || !rates[code]) return null;
+
+  const rate = Number(rates[code]);
+
+  return Number.isFinite(rate) && rate > 0 ? rate : null;
+}
+
+function updateConverter() {
+
+  const code = selectedCurrency;
+  const info = currencies[code];
+  const foreignRate = getRate(code);
+
+  $("directionBtn").textContent = reverseDirection
+    ? "⇄ Foreign → THB"
+    : "⇄ THB → Foreign";
+
+  if (reverseDirection) {
+
+    $("inputLabel").textContent = "YOU SEND / จำนวนเงินต้นทาง";
+
+    $("inputCurrency").textContent =
+      info.flag + " " + code + " - " + info.name;
+
+    $("resultCurrency").textContent =
+      "🇹🇭 THB - Thai Baht";
+
+  } else {
+
+    $("inputLabel").textContent = "YOU SEND / จำนวนเงินต้นทาง";
+
+    $("inputCurrency").textContent =
+      "🇹🇭 THB - Thai Baht";
+
+    $("resultCurrency").textContent =
+      info.flag + " " + code + " - " + info.name;
+  }
+
+  if (foreignRate === null) {
+
+    $("result").textContent = "Loading...";
+    $("rateNote").textContent =
+      "Waiting for exchange rate data...";
+
+    return;
+  }
+
+  const amount = getAmount();
+
+  let result;
+
+  if (reverseDirection) {
+    result = amount / foreignRate;
+  } else {
+    result = amount * foreignRate;
+  }
+
+  $("result").textContent = numberFormat(result, 2);
+
+  const thbPerUnit = 1 / foreignRate;
+
+  $("rateNote").textContent =
+    "1 " + code + " = " + numberFormat(thbPerUnit, 4) +
+    " THB  |  1 THB = " +
+    numberFormat(foreignRate, 6) + " " + code;
+
+  updateCards();
+  updateSelectedCard();
+}
+
+// ========================================
+// DIRECTION
+// ========================================
+
+function toggleDirection() {
+
+  const amount = getAmount();
+
+  reverseDirection = !reverseDirection;
+
+  // Retain the entered numeric amount.
+  $("amount").value = amount;
+
+  updateConverter();
+}
+
+// ========================================
+// SELECT CURRENCY
+// ========================================
+
+function selectCurrency(code) {
+
+  if (!currencies[code]) return;
+
+  selectedCurrency = code;
+
+  updateConverter();
+  updateSelectedCard();
+
+  setMessage(
+    "เลือก " + code + " แล้ว / " +
+    currencies[code].name + " selected."
+  );
+}
+
+function updateSelectedCard() {
+
+  document.querySelectorAll(".currency-card").forEach(card => {
+
+    const selected = card.dataset.code === selectedCurrency;
+
+    card.classList.toggle("selected", selected);
+
+    if (selected) {
+      card.setAttribute("aria-pressed", "true");
+    } else {
+      card.setAttribute("aria-pressed", "false");
+    }
+
+  });
+}
+
+// ========================================
+// PRESETS
+// ========================================
+
+function setAmount(value) {
+
+  $("amount").value = value;
+
+  document.querySelectorAll(".preset").forEach(button => {
+    button.classList.toggle(
+      "active",
+      Number(button.textContent.replace(/,/g, "")) === value
+    );
+  });
+
+  updateConverter();
+}
+
+// ========================================
+// CURRENCY CARDS
+// ========================================
+
+function updateCards() {
+
+  if (!rates) return;
+
+  const amount = getAmount();
+
+  // Cards always display the THB equivalent of the
+  // current input amount, regardless of converter direction.
+  const thbAmount = reverseDirection
+    ? amount / (getRate(selectedCurrency) || 1)
+    : amount;
+
+  document.querySelectorAll(".currency-card").forEach(card => {
+
+    const code = card.dataset.code;
+    const rate = getRate(code);
+
+    const rateElement = card.querySelector(".card-rate");
+    const convertedElement = card.querySelector(".card-converted");
+
+    if (rate === null) {
+      rateElement.textContent = "Rate unavailable";
+      convertedElement.textContent = "—";
+      return;
+    }
+
+    const thbPerUnit = 1 / rate;
+    const converted = thbAmount * rate;
+
+    rateElement.textContent =
+      "1 " + code + " = " +
+      numberFormat(thbPerUnit, 4) + " THB";
+
+    convertedElement.textContent =
+      "฿" + numberFormat(thbAmount, 2) +
+      " = " + numberFormat(converted, 2) +
+      " " + code;
+
+  });
+
+  updateSelectedCard();
+}
+
+// ========================================
+// COPY SUMMARY FOR LINE
+// ========================================
+
+function buildSummary() {
+
+  if (!rates) {
+    return null;
+  }
+
+  const now = lastUpdated
+    ? new Date(lastUpdated * 1000).toLocaleString("th-TH", {
+        timeZone: "Asia/Bangkok",
+        dateStyle: "medium",
+        timeStyle: "short"
+      })
+    : "ไม่ทราบเวลา";
+
+  const amount = getAmount();
+  const code = selectedCurrency;
+  const info = currencies[code];
+  const rate = getRate(code);
+
+  if (rate === null) return null;
+
+  const result = reverseDirection
+    ? amount / rate
+    : amount * rate;
+
+  const thbPerUnit = 1 / rate;
+
+  let lines = [
+    "⚓ THAI NAVY FX WATCH",
+    "📅 อัปเดตล่าสุด: " + now + " (GMT+7)",
+    "━━━━━━━━━━━━━━━━━━"
+  ];
+
+  if (reverseDirection) {
+    lines.push(
+      "💱 " + numberFormat(amount, 2) + " " + code +
+      " = ฿" + numberFormat(result, 2)
+    );
+  } else {
+    lines.push(
+      "💱 ฿" + numberFormat(amount, 2) +
+      " = " + numberFormat(result, 2) + " " + code
+    );
+  }
+
+  lines.push(
+    "📌 1 " + code + " = " +
+    numberFormat(thbPerUnit, 4) + " THB"
+  );
+
+  lines.push("━━━━━━━━━━━━━━━━━━");
+  lines.push("📊 อัตราแลกเปลี่ยนสกุลเงิน");
+
+  Object.keys(currencies).forEach(currency => {
+
+    const foreignRate = getRate(currency);
+
+    if (foreignRate === null) return;
+
+    lines.push(
+      currencies[currency].flag + " " +
+      currency + ": 1 = " +
+      numberFormat(1 / foreignRate, 4) + " THB"
+    );
+
+  });
+
+  lines.push("━━━━━━━━━━━━━━━━━━");
+  lines.push("Source: ExchangeRate-API");
+  lines.push("หมายเหตุ: เป็นอัตราอ้างอิง ไม่ใช่เรทซื้อขายที่รับประกัน");
+
+  return lines.join("\n");
+}
+
+async function copySummary() {
+
+  const summary = buildSummary();
+
+  if (!summary) {
+
+    setMessage(
+      "ยังไม่มีข้อมูลเรท กรุณา Refresh ก่อน / No rate data available.",
+      true
+    );
+
+    return;
+  }
+
+  try {
+
+    if (navigator.clipboard && window.isSecureContext) {
+
+      await navigator.clipboard.writeText(summary);
+
+    } else {
+
+      // Fallback for older browsers or non-secure contexts.
+      const textarea = document.createElement("textarea");
+
+      textarea.value = summary;
+      textarea.style.position = "fixed";
+      textarea.style.opacity = "0";
+      textarea.style.left = "-9999px";
+
+      document.body.appendChild(textarea);
+      textarea.select();
+
+      const success = document.execCommand("copy");
+
+      textarea.remove();
+
+      if (!success) {
+        throw new Error("Clipboard copy failed");
+      }
+    }
+
+    setMessage(
+      "✓ คัดลอกสรุปเรียบร้อยแล้ว! พร้อมส่งใน LINE / Summary copied!"
+    );
+
+  } catch (error) {
+
+    console.error("Clipboard error:", error);
+
+    setMessage(
+      "ไม่สามารถคัดลอกอัตโนมัติได้ กรุณาเปิดผ่าน HTTPS หรือเลือกข้อความด้วยตนเอง / Clipboard unavailable.",
+      true
+    );
+
+  }
+}
+
+// ========================================
+// INITIALIZATION
+// ========================================
+
+fetchRates();
+
+// Refresh automatically every 30 minutes.
+setInterval(() => {
+
+  if (navigator.onLine) {
+    fetchRates();
+  }
+
+}, 30 * 60 * 1000);
+
+// Network status feedback.
+window.addEventListener("offline", () => {
+
+  $("liveBadge").textContent = "OFFLINE";
+
+  setMessage(
+    "อินเทอร์เน็ตขาดการเชื่อมต่อ / Internet connection lost.",
+    true
+  );
+
+});
+
+window.addEventListener("online", () => {
+
+  setMessage("กำลังเชื่อมต่อใหม่ / Reconnecting...");
+
+  fetchRates();
+
+});
+
+</script>
+</body>
+</html>
