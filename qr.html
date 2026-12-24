@@ -1,0 +1,165 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#071426">
+<meta name="description" content="Navy QR Studio — create and share QR codes from links or text.">
+<title>Navy QR Studio</title>
+<style>
+:root{--bg:#06101e;--panel:#0d1d32;--panel2:#112640;--border:#24415e;--gold:#e8bd63;--cyan:#48d9e8;--text:#edf5ff;--muted:#91a8c0;--green:#55d6a0;--red:#ff8585}
+*{box-sizing:border-box}body{margin:0;min-height:100vh;padding:0 15px 35px;background:radial-gradient(ellipse at 50% -15%,#1a3a5b 0%,transparent 55%),var(--bg);color:var(--text);font-family:system-ui,-apple-system,"Segoe UI",sans-serif}
+button,input,textarea,select{font:inherit}.wrap{max-width:760px;margin:auto}
+header{padding:25px 2px 20px;display:flex;justify-content:space-between;align-items:center;gap:12px}
+.brand{display:flex;align-items:center;gap:12px}.logo{width:46px;height:46px;border:1px solid var(--gold);border-radius:12px;display:grid;place-items:center;color:var(--gold);font-size:24px;background:#132944}
+h1{font-size:18px;letter-spacing:1px;margin:0}.tag{font-size:10px;letter-spacing:1.5px;color:var(--muted);margin-top:4px}.pill{font-size:10px;border:1px solid #286c57;color:var(--green);background:#102c2b;padding:6px 10px;border-radius:30px;white-space:nowrap}
+.intro{color:var(--muted);font-size:13px;line-height:1.6;margin:0 2px 18px}
+.layout{display:grid;grid-template-columns:1fr 1fr;gap:14px}.panel{background:linear-gradient(145deg,#122943,#0b1b2e);border:1px solid #31516e;border-radius:17px;padding:17px;min-width:0;box-shadow:0 12px 35px #0003}
+h2{font-size:14px;letter-spacing:.4px;margin:0 0 15px;color:var(--gold)}label{display:block;color:var(--muted);font-size:11px;margin:13px 0 7px}
+textarea,input,select{width:100%;border:1px solid #294761;border-radius:10px;background:#071727;color:var(--text);padding:12px;outline:none}textarea{min-height:116px;resize:vertical;line-height:1.5}input:focus,textarea:focus,select:focus{border-color:var(--cyan);box-shadow:0 0 0 2px #48d9e822}
+.hint{font-size:10px;color:var(--muted);margin-top:6px;line-height:1.5}.row{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.primary,.secondary{width:100%;border-radius:11px;padding:13px 12px;font-weight:750;border:0;cursor:pointer;margin-top:14px}
+.primary{background:linear-gradient(100deg,#d4a84e,#f1d38b);color:#14243a}.secondary{background:#102f42;color:var(--cyan);border:1px solid var(--cyan)}
+button:disabled{opacity:.45;cursor:not-allowed}
+.preview{display:flex;flex-direction:column;align-items:center;justify-content:center;min-height:330px;background:#071727;border:1px dashed #35516c;border-radius:13px;padding:16px;text-align:center}
+#qrCanvas{display:none;max-width:100%;height:auto;background:#fff;padding:0;border-radius:3px;image-rendering:pixelated}
+.placeholder{color:var(--muted);font-size:12px;line-height:1.7}.placeholder .big{font-size:45px;display:block;margin-bottom:8px;color:#45627d}
+.preview-note{font-size:10px;color:var(--muted);margin-top:12px;overflow-wrap:anywhere;max-width:100%}
+.actions{display:grid;grid-template-columns:1fr 1fr;gap:9px;margin-top:12px}
+.action{border:1px solid var(--border);background:#132a41;color:#dceafa;border-radius:9px;padding:11px 8px;font-size:12px;font-weight:650;cursor:pointer}
+.action:active,.primary:active,.secondary:active{transform:scale(.985)}
+.status{min-height:20px;text-align:center;color:var(--muted);font-size:12px;margin-top:12px}.status.error{color:var(--red)}.status.ok{color:var(--green)}
+footer{text-align:center;color:#71869c;font-size:10px;line-height:1.8;margin-top:25px;border-top:1px solid #1c3046;padding-top:15px}
+footer strong{color:var(--gold)}
+@media(max-width:650px){.layout{grid-template-columns:1fr}.preview{min-height:280px}header{padding-top:20px}.panel{padding:15px}}
+@media(max-width:360px){body{padding-left:9px;padding-right:9px}.brand h1{font-size:15px}}
+</style>
+</head>
+<body>
+<div class="wrap">
+<header>
+ <div class="brand"><div class="logo">▦</div><div><h1>NAVY QR STUDIO</h1><div class="tag">LINK TO QR · QUICK SHARE UTILITY</div></div></div>
+ <div class="pill">● READY</div>
+</header>
+<p class="intro">Turn a website link or any short text into a scannable QR code. สร้าง QR Code จากลิงก์หรือข้อความ พร้อมดาวน์โหลดและแชร์ได้ทันที</p>
+
+<div class="layout">
+ <section class="panel">
+  <h2>◈ QR CODE CONTENT</h2>
+  <label for="content">LINK OR TEXT / ลิงก์หรือข้อความ</label>
+  <textarea id="content" spellcheck="false" placeholder="https://example.com">https://navynui.github.io/rtnd-demo/</textarea>
+  <div class="hint">Tip: Include https:// for website links. ข้อความจะถูกเข้ารหัสไว้ใน QR โดยตรง</div>
+
+  <div class="row">
+   <div><label for="size">IMAGE SIZE</label><select id="size"><option value="256">256 × 256</option><option value="512" selected>512 × 512</option><option value="1024">1024 × 1024</option></select></div>
+   <div><label for="ecc">ERROR CORRECTION</label><select id="ecc"><option value="L">L · Low</option><option value="M" selected>M · Medium</option><option value="Q">Q · Quartile</option><option value="H">H · High</option></select></div>
+  </div>
+  <div class="row">
+   <div><label for="dark">QR COLOR</label><input id="dark" type="color" value="#071426" style="height:44px;padding:5px"></div>
+   <div><label for="light">BACKGROUND</label><input id="light" type="color" value="#ffffff" style="height:44px;padding:5px"></div>
+  </div>
+  <button class="primary" id="generate">GENERATE QR CODE / สร้าง QR</button>
+  <button class="secondary" id="clear">CLEAR / ล้างข้อมูล</button>
+ </section>
+
+ <section class="panel">
+  <h2>◈ LIVE PREVIEW</h2>
+  <div class="preview">
+   <div class="placeholder" id="placeholder"><span class="big">▦</span>Your QR code will appear here.<br>QR Code จะแสดงที่นี่</div>
+   <canvas id="qrCanvas" aria-label="Generated QR code"></canvas>
+   <div class="preview-note" id="previewNote">Waiting for content…</div>
+  </div>
+  <div class="actions">
+   <button class="action" id="download" disabled>↓ Download PNG</button>
+   <button class="action" id="share" disabled>↗ Share QR</button>
+   <button class="action" id="copyText">▣ Copy Text</button>
+   <button class="action" id="copyImage" disabled>▣ Copy QR Image</button>
+  </div>
+  <div class="hint">For best scanning, keep the QR code dark on a light background and leave a clear margin around it.</div>
+ </section>
+</div>
+<div class="status" id="status" role="status" aria-live="polite">Ready. Enter a link or text, then generate.</div>
+<footer><strong>⚓ NAVY QR STUDIO</strong><br>Runs in your browser · No QR account or API key required<br>QR creation is performed locally after the QR library loads.</footer>
+</div>
+
+<!-- QR engine: MIT-licensed qrcode-generator by Kazuhiko Arase. -->
+<script src="https://cdnjs.cloudflare.com/ajax/libs/qrcode-generator/1.4.4/qrcode.min.js"></script>
+<script>
+"use strict";
+const $ = id => document.getElementById(id);
+let currentBlob = null;
+let currentDataUrl = null;
+
+function say(message, kind="") {
+ const el=$("status"); el.textContent=message; el.className="status "+kind;
+}
+function renderQR() {
+ const text=$("content").value.trim();
+ if(!text){say("Please enter a link or text first. กรุณาใส่ลิงก์หรือข้อความก่อน","error");return;}
+ if(typeof qrcode!=="function"){say("QR engine did not load. Check your internet connection and reload this page. โหลดตัวสร้าง QR ไม่สำเร็จ กรุณาตรวจสอบอินเทอร์เน็ต","error");return;}
+ try {
+  const qr=qrcode(0,$("ecc").value);
+  qr.addData(text,"Byte");
+  qr.make();
+  const count=qr.getModuleCount(), size=Number($("size").value), quiet=4;
+  const total=count+quiet*2, scale=size/total;
+  const canvas=$("qrCanvas"), ctx=canvas.getContext("2d");
+  canvas.width=size;canvas.height=size;
+  ctx.fillStyle=$("light").value;ctx.fillRect(0,0,size,size);
+  ctx.fillStyle=$("dark").value;
+  for(let r=0;r<count;r++) for(let c=0;c<count;c++) if(qr.isDark(r,c)){
+   const x=Math.round((c+quiet)*scale), y=Math.round((r+quiet)*scale);
+   const x2=Math.round((c+quiet+1)*scale), y2=Math.round((r+quiet+1)*scale);
+   ctx.fillRect(x,y,x2-x,y2-y);
+  }
+  currentDataUrl=canvas.toDataURL("image/png");
+  currentBlob=null;
+  $("placeholder").style.display="none";
+  canvas.style.display="block";
+  $("previewNote").textContent=text.length>75?text.slice(0,72)+"…":text;
+  ["download","share","copyImage"].forEach(id=>$(id).disabled=false);
+  say("QR code generated successfully. สร้าง QR Code สำเร็จ","ok");
+ } catch(err) {
+  console.error(err);
+  say("Could not generate this QR code. Try shorter text or a lower error-correction level. ไม่สามารถสร้าง QR ได้ กรุณาลองข้อความที่สั้นลง","error");
+ }
+}
+function canvasBlob(){return new Promise(resolve=>$("qrCanvas").toBlob(resolve,"image/png"))}
+$("generate").addEventListener("click",renderQR);
+$("content").addEventListener("keydown",e=>{if((e.ctrlKey||e.metaKey)&&e.key==="Enter")renderQR()});
+["size","ecc","dark","light"].forEach(id=>$(id).addEventListener("change",()=>{if($("qrCanvas").style.display==="block")renderQR()}));
+$("download").addEventListener("click",()=>{
+ if(!currentDataUrl)return;
+ const a=document.createElement("a");a.href=currentDataUrl;a.download="navy-qr-code.png";document.body.appendChild(a);a.click();a.remove();
+ say("PNG downloaded. บันทึกไฟล์ PNG แล้ว","ok");
+});
+$("copyText").addEventListener("click",async()=>{
+ const text=$("content").value.trim();if(!text){say("Nothing to copy. ไม่มีข้อความให้คัดลอก","error");return}
+ try{await navigator.clipboard.writeText(text);say("Text copied to clipboard. คัดลอกข้อความแล้ว","ok")}
+ catch(e){$("content").focus();$("content").select();say("Select and copy the highlighted text. กรุณาคัดลอกข้อความที่เลือก","error")}
+});
+$("copyImage").addEventListener("click",async()=>{
+ try{const blob=await canvasBlob();if(!blob)throw Error("No image");await navigator.clipboard.write([new ClipboardItem({"image/png":blob})]);say("QR image copied. คัดลอกรูป QR แล้ว","ok")}
+ catch(e){say("Image clipboard is not supported here. Use Download PNG instead. เบราว์เซอร์นี้ไม่รองรับการคัดลอกรูป กรุณาดาวน์โหลดแทน","error")}
+});
+$("share").addEventListener("click",async()=>{
+ try{
+  const blob=await canvasBlob();if(!blob)throw Error("No image");
+  const file=new File([blob],"navy-qr-code.png",{type:"image/png"});
+  if(navigator.canShare&&navigator.canShare({files:[file]}))await navigator.share({files:[file],title:"Navy QR Studio",text:$("content").value.trim()});
+  else if(navigator.share)await navigator.share({title:"Navy QR Studio",text:$("content").value.trim()});
+  else throw Error("Share unavailable");
+  say("Share sheet opened. เปิดเมนูแชร์แล้ว","ok");
+ }catch(e){if(e.name!=="AbortError")say("Sharing is unavailable in this browser. Download the PNG and share it manually. กรุณาดาวน์โหลดแล้วแชร์ด้วยตนเอง","error")}
+});
+$("clear").addEventListener("click",()=>{
+ $("content").value="";$("qrCanvas").style.display="none";$("placeholder").style.display="block";
+ $("previewNote").textContent="Waiting for content…";currentDataUrl=null;
+ ["download","share","copyImage"].forEach(id=>$(id).disabled=true);
+ say("Cleared. ล้างข้อมูลแล้ว");
+});
+if(typeof qrcode==="function")renderQR();
+else say("Loading QR engine… An internet connection is needed on first load. กำลังโหลดตัวสร้าง QR");
+</script>
+</body>
+</html>
