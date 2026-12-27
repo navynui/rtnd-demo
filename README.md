@@ -12,6 +12,7 @@ Static demo pages hosted on GitHub Pages. No build step, no backend — each pag
 | FX Watch | `/fx.html` | Live THB currency converter and exchange-rate board (ExchangeRate-API) |
 | QR Studio | `/qr.html` | Turns a link or short text into a downloadable/shareable QR code |
 | Lucky Draw | `/spin.html` | Collects names live from people's phones, then spins them on a wheel to pick winners |
+| Idea Vote | `/vote.html` | Audience suggests ideas during a countdown, then votes live on the best ones; host declares the winner |
 
 Every page links back to the hub from its footer. Adding a page: see `AGENT.md`.
 
@@ -45,6 +46,18 @@ Names travel over **MQTT on public WebSocket brokers** (HiveMQ primary, EMQX fal
 ### Sound
 
 All effects are generated with Web Audio (no files): join blip, TIME'S UP bell, spin whoosh, speed-pitched pointer ticks, winner fanfare. `SOUND ON/OFF` in the host phases mutes everything and is remembered between visits. A **Sound Check** panel at the bottom has a button per effect — tick ramps let you hear the wheel slow down before the crowd does. Audio starts on the first tap (browser autoplay rules).
+
+## Idea Vote (`vote.html`)
+
+Same one-file, two-view setup as the lucky draw, split by `?host=1` and isolated per `?room=`. Names travel over the same MQTT-over-WebSocket transport (HiveMQ primary, EMQX fallback) on `rtnd-demo/vote/<room>/…` topics.
+
+Flow on the host screen (`?room=party&host=1`):
+
+1. **Ideas open** — set a countdown (presets or custom minutes, or `CLOSE IDEAS` by hand). At 00:00 (or CLOSE) ideas lock automatically; phones see the same countdown.
+2. **Voting** — `START VOTE`. Phones get the locked, numbered idea list and tap to vote; tapping another idea replaces the vote (one vote per device per round, tracked by a per-tab voter id). The host shows a live ranked leaderboard with vote bars.
+3. **Result** — `END VOTE` closes voting and publishes the result; `DECLARE WINNER` reveals the top idea (plus runners-up) with confetti and a fanfare. `NEW ROUND` resets everything.
+
+Same demo caveats as the lucky draw: no persistence, no passwords, and the host screen must stay open — it counts the votes and declares the winner. Sound effects are Web Audio only, with a mute toggle and a sound-check panel like `spin.html`.
 
 ## Development
 

@@ -1,0 +1,1248 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#071426">
+<meta name="description" content="Navy Idea Vote - live idea collection with countdown, then phone voting and a winner reveal.">
+<title>Navy Idea Vote</title>
+<style>
+:root{
+  --bg:#06101e;--panel:#0d1d32;--panel2:#112640;--border:#203b59;
+  --gold:#e8bd63;--cyan:#48d9e8;--text:#edf5ff;--muted:#8da4bd;
+  --green:#4cdb9b;--red:#ff7777;--radius:16px;
+}
+*{box-sizing:border-box}
+body{
+  margin:0;min-height:100vh;
+  background:radial-gradient(ellipse at 50% -20%,#19395a 0%,transparent 55%),var(--bg);
+  color:var(--text);font-family:system-ui,-apple-system,"Segoe UI",sans-serif;
+  padding:0 14px 30px;
+}
+button,input,textarea{font:inherit}
+button{cursor:pointer}
+.container{max-width:760px;margin:auto}
+
+header{padding:26px 4px 20px;display:flex;align-items:center;justify-content:space-between;gap:12px}
+.brand{display:flex;align-items:center;gap:12px}
+.logo{width:46px;height:46px;border:1px solid var(--gold);border-radius:12px;display:grid;place-items:center;color:var(--gold);font-size:23px;background:#132944}
+.brand h1{font-size:18px;margin:0;letter-spacing:1px}
+.brand p{color:var(--muted);font-size:11px;margin:3px 0 0;letter-spacing:1.5px}
+.pill{font-size:10px;color:var(--muted);border:1px solid var(--border);background:#10243a;border-radius:30px;padding:6px 10px;white-space:nowrap}
+.pill.live{color:var(--green);border-color:#286c57;background:#102c2b}
+.pill.live::before{content:"";display:inline-block;width:7px;height:7px;background:var(--green);border-radius:50%;margin-right:6px}
+.pill.err{color:var(--red);border-color:#6c2828;background:#2c1010}
+
+.section-title{display:flex;justify-content:space-between;align-items:center;margin:22px 2px 12px}
+.section-title h2{margin:0;font-size:15px;letter-spacing:.3px}
+.section-title span{color:var(--muted);font-size:11px}
+
+.panel{background:linear-gradient(145deg,#122943,#0b1b2e);border:1px solid #31516e;border-radius:var(--radius);padding:18px;box-shadow:0 12px 35px #0005}
+
+.field-label{font-size:11px;color:var(--muted);margin-bottom:7px}
+textarea.idea-input{
+  width:100%;background:#071727;border:1px solid #294761;border-radius:12px;
+  padding:14px;color:#fff;font-size:17px;font-weight:600;outline:none;resize:vertical;min-height:88px;
+}
+textarea.idea-input:focus{border-color:var(--cyan);box-shadow:0 0 0 2px #48d9e822}
+.send-btn{
+  border:0;border-radius:12px;padding:14px 20px;font-weight:750;font-size:14px;width:100%;margin-top:10px;
+  background:linear-gradient(100deg,#d4a84e,#f1d38b);color:#14243a;white-space:nowrap;
+}
+.send-btn:active{transform:scale(.98)}
+.send-btn:disabled{opacity:.5;cursor:wait}
+.hint{font-size:11px;color:var(--muted);line-height:1.6;margin-top:10px}
+.msg{min-height:22px;text-align:center;font-size:13px;margin-top:12px;color:var(--muted)}
+.msg.ok{color:var(--green)}
+.msg.error{color:var(--red)}
+
+.timer-chip{
+  display:none;text-align:center;margin-top:14px;padding:9px;border-radius:10px;
+  border:1px solid #2b4a6b;background:#10243a;color:var(--cyan);font-size:13px;font-weight:700;letter-spacing:.5px;
+}
+.timer-chip.show{display:block}
+.timer-chip.urgent{border-color:#6c5a28;background:#241f10;color:var(--gold)}
+
+.counter-box{display:flex;align-items:center;justify-content:center;gap:10px;margin:16px 0 4px}
+.counter-num{font-size:44px;font-weight:800;color:var(--gold);line-height:1}
+.counter-label{color:var(--muted);font-size:12px;text-align:left;line-height:1.4}
+
+.closed-banner{
+  display:none;margin-top:14px;text-align:center;padding:12px;border-radius:11px;
+  border:1px solid #6c5a28;background:#241f10;color:var(--gold);font-size:13px;font-weight:650;
+}
+.closed-banner.show{display:block}
+.ended-banner{
+  display:none;margin-top:14px;text-align:center;padding:12px;border-radius:11px;
+  border:1px solid #286c57;background:#102c2b;color:var(--green);font-size:13px;font-weight:650;line-height:1.6;
+}
+.ended-banner.show{display:block}
+.ended-banner b{color:#fff}
+
+/* PHONE VOTE LIST */
+.vote-list{display:flex;flex-direction:column;gap:9px;margin-top:14px}
+.idea-card{
+  display:flex;align-items:center;gap:11px;width:100%;text-align:left;
+  border:1px solid #35516c;background:#132a41;color:#dceafa;border-radius:12px;
+  padding:12px 13px;font-size:14px;font-weight:600;animation:pop .3s ease;
+}
+.idea-card:active{transform:scale(.985)}
+.idea-card .idea-num{
+  flex:none;width:26px;height:26px;border-radius:50%;display:grid;place-items:center;
+  background:#0d1d32;border:1px solid var(--border);color:var(--muted);font-size:12px;font-weight:750;
+}
+.idea-card .idea-text{flex:1;overflow-wrap:anywhere;line-height:1.5}
+.idea-card .idea-check{flex:none;color:var(--gold);font-weight:800;visibility:hidden}
+.idea-card.mine{border-color:var(--gold);background:#302a1e}
+.idea-card.mine .idea-num{border-color:var(--gold);color:var(--gold);background:transparent}
+.idea-card.mine .idea-check{visibility:visible}
+@keyframes pop{0%{transform:scale(.6);opacity:0}100%{transform:scale(1);opacity:1}}
+
+/* HOST */
+.big-count{text-align:center;margin:6px 0 18px}
+.big-count .n{font-size:64px;font-weight:850;color:var(--gold);line-height:1}
+.big-count .l{color:var(--muted);font-size:12px;letter-spacing:1px;margin-top:6px}
+
+.qr-row{display:flex;flex-direction:column;gap:16px;align-items:center;text-align:center}
+.qr-box{background:#fff;border-radius:16px;padding:14px;width:min(72vw,300px);height:min(72vw,300px);display:grid;place-items:center;flex:none;box-shadow:0 10px 34px #0007}
+.qr-box canvas,.qr-box img{width:100%;height:100%;image-rendering:pixelated}
+.qr-box.small{width:150px;height:150px;padding:9px;border-radius:12px}
+.qr-info{min-width:0;width:100%}
+.qr-info .url{font-size:14px;color:var(--cyan);overflow-wrap:anywhere;line-height:1.6;font-weight:650}
+.qr-info .steps{font-size:12px;color:var(--muted);line-height:1.8;margin-top:8px}
+.qr-compact{display:flex;align-items:center;gap:14px;text-align:left}
+.qr-compact .qr-info .url{font-size:12px}
+
+/* TIMER PANEL */
+.timer-display{text-align:center;margin:2px 0 14px}
+.timer-display .t{font-size:56px;font-weight:850;color:var(--cyan);line-height:1;font-variant-numeric:tabular-nums}
+.timer-display .t.urgent{color:var(--gold)}
+.timer-display .t.idle{color:#3d587a}
+.timer-display .l{color:var(--muted);font-size:11px;letter-spacing:1px;margin-top:6px}
+.timer-presets{display:flex;flex-wrap:wrap;gap:8px;justify-content:center}
+.tpreset{
+  border:1px solid #35516c;background:#132a41;color:#dceafa;border-radius:10px;
+  padding:9px 14px;font-size:13px;font-weight:700;
+}
+.tpreset:active{transform:scale(.97)}
+.tpreset.on{border-color:var(--cyan);color:var(--cyan);background:#102f42}
+.timer-custom{display:flex;gap:8px;justify-content:center;align-items:center;margin-top:10px}
+.timer-custom input{
+  width:76px;background:#071727;border:1px solid #294761;border-radius:10px;
+  padding:9px;color:#fff;font-weight:700;text-align:center;outline:none;
+}
+.timer-custom span{color:var(--muted);font-size:12px}
+
+/* IDEA FEED (host, open phase) */
+.feed-list{display:flex;flex-direction:column;gap:8px;margin-top:14px;max-height:300px;overflow-y:auto}
+.feed-item{
+  display:flex;align-items:flex-start;gap:10px;border:1px solid #35516c;background:#132a41;
+  border-radius:11px;padding:10px 12px;font-size:14px;animation:pop .3s ease;
+}
+.feed-item .n{
+  flex:none;width:24px;height:24px;border-radius:50%;display:grid;place-items:center;
+  background:#0d1d32;border:1px solid var(--border);color:var(--gold);font-size:11px;font-weight:750;margin-top:1px;
+}
+.feed-item .txt{flex:1;overflow-wrap:anywhere;line-height:1.5;color:#dceafa;font-weight:600}
+.empty-hint{color:var(--muted);font-size:12px;margin-top:14px;text-align:center;padding:20px 0}
+
+.host-controls{display:flex;gap:10px;margin-top:18px;flex-wrap:wrap}
+.btn{
+  flex:1;border-radius:12px;padding:15px 12px;font-weight:750;font-size:14px;border:0;white-space:nowrap;
+}
+.btn.gold{background:linear-gradient(100deg,#d4a84e,#f1d38b);color:#14243a}
+.btn.cyan{background:#102f42;color:var(--cyan);border:1px solid var(--cyan)}
+.btn.red{background:transparent;color:var(--red);border:1px solid #5c2c2c}
+.btn:active{transform:scale(.985)}
+.btn:disabled{opacity:.4;cursor:not-allowed}
+
+/* LEADERBOARD */
+.vote-status{
+  text-align:center;padding:10px;border-radius:11px;font-size:13px;font-weight:700;letter-spacing:.5px;
+  border:1px solid var(--border);background:#10243a;color:var(--muted);margin-bottom:14px;
+}
+.vote-status.live{border-color:#286c57;background:#102c2b;color:var(--green)}
+.vote-status.live::before{content:"";display:inline-block;width:7px;height:7px;background:var(--green);border-radius:50%;margin-right:7px}
+.lb-list{display:flex;flex-direction:column;gap:8px;margin-top:4px}
+.lb-row{display:flex;align-items:center;gap:10px;padding:9px 4px}
+.lb-rank{
+  flex:none;width:26px;height:26px;border-radius:50%;display:grid;place-items:center;
+  background:#0d1d32;border:1px solid var(--border);color:var(--muted);font-size:12px;font-weight:750;
+}
+.lb-row.top .lb-rank{border-color:var(--gold);color:var(--gold)}
+.lb-main{flex:1;min-width:0}
+.lb-text{font-size:13px;font-weight:650;color:#dceafa;overflow-wrap:anywhere;line-height:1.45}
+.lb-bar{height:7px;background:#0a1a2c;border-radius:5px;margin-top:6px;overflow:hidden}
+.lb-fill{height:100%;width:0;border-radius:5px;background:linear-gradient(90deg,#2a7f8f,var(--cyan));transition:width .35s ease}
+.lb-row.top .lb-fill{background:linear-gradient(90deg,#a97f2e,var(--gold))}
+.lb-count{flex:none;min-width:34px;text-align:right;font-size:17px;font-weight:800;color:var(--gold);font-variant-numeric:tabular-nums}
+
+/* WINNER OVERLAY */
+.overlay{
+  position:fixed;inset:0;background:#06101ee8;backdrop-filter:blur(4px);
+  display:grid;place-items:center;z-index:50;padding:20px;
+}
+.win-card{
+  background:linear-gradient(145deg,#1a3a5e,#0d1f36);border:1px solid var(--gold);
+  border-radius:20px;padding:34px 26px;max-width:480px;width:100%;text-align:center;
+  box-shadow:0 20px 60px #000a;animation:winpop .45s cubic-bezier(.2,1.4,.4,1);
+  max-height:88vh;overflow-y:auto;
+}
+@keyframes winpop{0%{transform:scale(.6);opacity:0}100%{transform:scale(1);opacity:1}}
+.win-kicker{color:var(--gold);font-size:13px;letter-spacing:2px}
+.win-name{font-size:clamp(22px,6vw,36px);font-weight:850;color:#fff;margin:14px 0 6px;overflow-wrap:anywhere;line-height:1.4}
+.win-sub{color:var(--muted);font-size:12px;margin-bottom:8px;line-height:1.7}
+.win-runners{color:var(--muted);font-size:12px;line-height:1.9;margin-bottom:22px}
+.win-runners b{color:#dceafa}
+.win-actions{display:flex;flex-direction:column;gap:10px}
+
+#confettiCanvas{position:fixed;inset:0;pointer-events:none;z-index:60}
+
+/* SOUND CHECK */
+.sound-panel{margin-top:26px}
+.sound-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:9px}
+.sbtn{border:1px solid var(--border);background:#132a41;color:#dceafa;border-radius:10px;padding:12px 10px;font-size:13px;font-weight:650}
+.sbtn:active{transform:scale(.97)}
+@media(min-width:600px){.sound-grid{grid-template-columns:repeat(3,minmax(0,1fr))}}
+
+footer{text-align:center;color:#71869c;font-size:10px;line-height:1.8;margin-top:24px;border-top:1px solid #1c3046;padding-top:16px}
+footer strong{color:var(--gold)}
+footer a{color:var(--cyan);text-decoration:none}
+.homelink{display:inline-block;margin-top:8px;font-size:11px}
+[hidden]{display:none!important}
+
+@media(min-width:600px){
+  .win-actions{flex-direction:row}
+}
+@media(max-width:360px){
+  .brand h1{font-size:15px}
+  .timer-display .t{font-size:44px}
+}
+</style>
+</head>
+<body>
+<div class="container">
+
+<header>
+  <div class="brand">
+    <div class="logo">⚓</div>
+    <div>
+      <h1>NAVY IDEA VOTE</h1>
+      <p id="roomLabel">SUGGEST · VOTE · WIN</p>
+    </div>
+  </div>
+  <div class="pill" id="connPill">CONNECTING</div>
+</header>
+
+<!-- ================= PARTICIPANT VIEW ================= -->
+<section id="partView" hidden>
+  <div class="section-title">
+    <h2>◈ SHARE YOUR IDEA / ส่งไอเดียของคุณ</h2>
+    <span id="roomTag"></span>
+  </div>
+
+  <!-- Phase: open -->
+  <div id="pSubmit">
+    <div class="panel">
+      <div class="field-label">YOUR IDEA / ไอเดียของคุณ</div>
+      <textarea class="idea-input" id="ideaInput" maxlength="120" rows="3"
+                placeholder="e.g. Monthly team game day" aria-label="Your idea"></textarea>
+      <button class="send-btn" id="sendBtn">SEND IDEA ➤</button>
+      <div class="hint">
+        One idea per send, up to 120 characters. Sent anonymously.
+        <br>ส่งได้ครั้งละ 1 ไอเดีย สูงสุด 120 ตัวอักษร ไม่ระบุตัวตน
+      </div>
+      <div class="msg" id="sendMsg" aria-live="polite"></div>
+    </div>
+
+    <div class="timer-chip" id="pTimerChip"></div>
+
+    <div class="counter-box">
+      <div class="counter-num" id="pIdeaCount">0</div>
+      <div class="counter-label">ideas in<br>so far</div>
+    </div>
+  </div>
+
+  <!-- Phase: locked (ideas closed, waiting for vote) -->
+  <div class="closed-banner" id="pLocked">
+    🔒 Ideas closed / ปิดรับไอเดียแล้ว — hang tight, voting starts soon / รอเริ่มลงคะแนน
+  </div>
+
+  <!-- Phase: vote -->
+  <div id="pVotePanel" hidden>
+    <div class="panel">
+      <div class="field-label">TAP THE IDEA YOU LIKE / แตะไอเดียที่ถูกใจ</div>
+      <div class="vote-list" id="pVoteList"></div>
+      <div class="msg" id="voteMsg" aria-live="polite"></div>
+      <div class="hint" id="voteHint">Tap to vote. Tap another idea to change your vote. แตะเพื่อลงคะแนน แตะไอเดียอื่นเพื่อเปลี่ยน</div>
+    </div>
+    <div class="counter-box">
+      <div class="counter-num" id="pVoteCount">0</div>
+      <div class="counter-label">votes cast<br>คะแนนที่ลง</div>
+    </div>
+  </div>
+
+  <!-- Phase: ended -->
+  <div class="ended-banner" id="pEnded">
+    ✔ Voting ended / ปิดลงคะแนนแล้ว<br>
+    <span id="pWinnerLine"></span>
+  </div>
+</section>
+
+<!-- ================= HOST VIEW ================= -->
+<section id="hostView" hidden>
+
+  <!-- PHASE: IDEAS OPEN -->
+  <div id="openPhase">
+    <div class="section-title">
+      <h2>◈ HOST CONSOLE / หน้าจอควบคุม</h2>
+      <span id="roomTagHost"></span>
+    </div>
+
+    <div class="panel">
+      <div class="qr-row">
+        <div class="qr-box" id="qrBox"></div>
+        <div class="qr-info">
+          <div class="url" id="joinUrl"></div>
+          <div class="steps">
+            1. Scan the QR or open the link on your phone<br>
+            2. Type your idea → SEND IDEA<br>
+            3. Ideas appear here live in real time
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <div class="panel" style="margin-top:12px">
+      <div class="field-label">COUNTDOWN / นับถอยหลัง</div>
+      <div class="timer-display">
+        <div class="t idle" id="hostTimer">--:--</div>
+        <div class="l" id="hostTimerLabel">NO TIMER SET / ยังไม่ได้ตั้งเวลา</div>
+      </div>
+      <div class="timer-presets" id="timerPresets">
+        <button class="tpreset" data-min="1">1 MIN</button>
+        <button class="tpreset" data-min="2">2 MIN</button>
+        <button class="tpreset" data-min="3">3 MIN</button>
+        <button class="tpreset" data-min="5">5 MIN</button>
+        <button class="tpreset" data-min="10">10 MIN</button>
+      </div>
+      <div class="timer-custom">
+        <input type="number" id="customMin" min="1" max="120" placeholder="—" aria-label="Custom minutes">
+        <span>minutes / นาที</span>
+      </div>
+      <div class="host-controls">
+        <button class="btn cyan" id="startTimerBtn">▶ START TIMER / เริ่มจับเวลา</button>
+        <button class="btn red" id="cancelTimerBtn" style="flex:0 0 auto" disabled>✕ CANCEL</button>
+      </div>
+    </div>
+
+    <div class="big-count">
+      <div class="n" id="hostIdeaCount">0</div>
+      <div class="l">IDEAS IN / ไอเดียที่ส่งเข้า</div>
+    </div>
+
+    <div class="panel">
+      <div class="field-label">LIVE FEED / ไอเดียที่ส่งเข้า</div>
+      <div class="feed-list" id="feedList"></div>
+      <div class="empty-hint" id="emptyHint">Waiting for ideas… กำลังรอไอเดียเข้า</div>
+      <div class="host-controls">
+        <button class="btn gold" id="closeIdeasBtn" disabled>⏰ CLOSE IDEAS / ปิดรับไอเดีย</button>
+        <button class="btn cyan" id="soundBtn" style="flex:0 0 auto">🔊 SOUND ON</button>
+        <button class="btn red" id="resetBtnOpen" style="flex:0 0 auto">↺ RESET</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- PHASE: LOCKED / VOTE / ENDED -->
+  <div id="votePhase" hidden>
+    <div class="section-title">
+      <h2>◈ THE VOTE / การลงคะแนน</h2>
+      <span>Ideas locked 🔒</span>
+    </div>
+
+    <div class="panel">
+      <div class="qr-compact">
+        <div class="qr-box small" id="qrBox2"></div>
+        <div class="qr-info">
+          <div class="url" id="joinUrl2"></div>
+          <div class="steps">Late scan? They land on the voting screen.</div>
+        </div>
+      </div>
+    </div>
+
+    <div class="big-count">
+      <div class="n" id="hostVoteCount">0</div>
+      <div class="l">VOTES CAST / คะแนนที่ลง</div>
+    </div>
+
+    <div class="panel">
+      <div class="vote-status" id="voteStatus">IDEAS LOCKED — WAITING TO START / รอเริ่มลงคะแนน</div>
+      <div class="lb-list" id="lbList"></div>
+      <div class="host-controls">
+        <button class="btn gold" id="startVoteBtn">▶ START VOTE / เริ่มลงคะแนน</button>
+        <button class="btn gold" id="endVoteBtn" hidden>⏹ END VOTE / ปิดลงคะแนน</button>
+        <button class="btn gold" id="declareBtn" hidden>🏆 DECLARE WINNER / ประกาศชนะ</button>
+        <button class="btn cyan" id="soundBtnVote" style="flex:0 0 auto">🔊 SOUND ON</button>
+        <button class="btn red" id="resetBtnVote" style="flex:0 0 auto">↺ RESET</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- SOUND CHECK (host only) -->
+  <section class="panel sound-panel">
+    <div class="section-title">
+      <h2>◈ SOUND CHECK / ทดสอบเสียง</h2>
+      <span id="soundState">on</span>
+    </div>
+    <div class="sound-grid">
+      <button class="sbtn" data-sfx="idea">💡 Idea blip</button>
+      <button class="sbtn" data-sfx="tick">⏱ Countdown tick</button>
+      <button class="sbtn" data-sfx="close">⏰ Time's up bell</button>
+      <button class="sbtn" data-sfx="vote">🗳 Vote blip</button>
+      <button class="sbtn" data-sfx="win">🏆 Winner fanfare</button>
+    </div>
+    <div class="hint">Tap any button to hear it. Tap SOUND OFF to silence everything.</div>
+  </section>
+</section>
+
+<!-- WINNER OVERLAY -->
+<div class="overlay" id="winOverlay" hidden>
+  <div class="win-card">
+    <div class="win-kicker">🏆 WINNING IDEA / ไอเดียชนะเลิศ 🏆</div>
+    <div class="win-name" id="winText"></div>
+    <div class="win-sub" id="winSub"></div>
+    <div class="win-runners" id="winRunners"></div>
+    <div class="win-actions">
+      <button class="btn gold" id="newRoundBtn">↺ NEW ROUND / รอบใหม่</button>
+      <button class="btn cyan" id="closeOverlayBtn">✔ CLOSE / ปิด</button>
+    </div>
+  </div>
+</div>
+
+<canvas id="confettiCanvas" hidden></canvas>
+
+<footer>
+  <strong>⚓ NAVY IDEA VOTE</strong><br>
+  Live via public MQTT broker (HiveMQ / EMQX) — demo use only, no password, no data storage.<br>
+  Keep this screen open — it counts and declares the winner.<br>
+  <span id="footLink"></span><br>
+  Host screen: add <strong>?host=1</strong> to the link · Share the plain link with participants.
+<br><a class="homelink" href="index.html">◈ Back to all pages / กลับหน้าหลัก</a>
+</footer>
+
+</div>
+
+<script src="https://cdn.jsdelivr.net/npm/mqtt@5.18.1/dist/mqtt.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/qrcode-generator/1.4.4/qrcode.min.js"></script>
+<script>
+"use strict";
+
+// ========================================
+// CONFIG & STATE
+// ========================================
+
+// HiveMQ public broker first (measured more reliable for message delivery),
+// EMQX public broker as fallback.
+const BROKERS = [
+  "wss://broker.hivemq.com:8884/mqtt",
+  "wss://broker.emqx.io:8084/mqtt"
+];
+
+const params = new URLSearchParams(location.search);
+const isHost = params.get("host") === "1";
+let room = (params.get("room") || "main").toLowerCase().replace(/[^a-z0-9-]/g, "").slice(0, 32) || "main";
+params.set("room", room);
+
+const TOPIC_IDEAS = "rtnd-demo/vote/" + room + "/ideas";
+const TOPIC_VOTES = "rtnd-demo/vote/" + room + "/votes";
+const TOPIC_CTRL  = "rtnd-demo/vote/" + room + "/ctrl";
+
+let client = null;
+let brokerIdx = 0;
+let switchingBroker = false;
+let offlineCount = 0;
+
+const $ = id => document.getElementById(id);
+
+// Host state
+let phase = "open";      // open | locked | vote | ended
+let ideas = [];          // {text} in arrival order
+let voteOwner = new Map(); // voterId -> idea index (one vote per voter, replaceable)
+let ideaCount = 0;
+let voteCount = 0;
+let timerEndTs = 0;
+let timerInt = null;
+let lastTickSec = -1;
+
+// Participant state
+// Voter id survives tab refresh (sessionStorage) so re-tapping replaces the vote
+// instead of counting a second one on the host.
+let myVid = sessionStorage.getItem("navyVoteVid") || (Math.random().toString(36).slice(2, 10) + Date.now().toString(36));
+try { sessionStorage.setItem("navyVoteVid", myVid); } catch (e) {}
+let myVote = -1;
+
+// ========================================
+// VIEW SETUP
+// ========================================
+
+$("roomLabel").textContent = "ROOM: " + room.toUpperCase();
+
+if (isHost) {
+  $("hostView").hidden = false;
+  $("roomTagHost").textContent = "ROOM " + room.toUpperCase();
+  const joinUrl = location.origin + location.pathname + "?room=" + encodeURIComponent(room);
+  $("joinUrl").textContent = joinUrl;
+  $("joinUrl2").textContent = joinUrl;
+  $("footLink").innerHTML = '<a href="' + joinUrl + '">Participant link ↗</a>';
+  renderQR(joinUrl, "qrBox");
+  renderQR(joinUrl, "qrBox2");
+} else {
+  $("partView").hidden = false;
+  $("roomTag").textContent = "ROOM " + room.toUpperCase();
+  $("footLink").innerHTML =
+    '<a href="' + location.pathname + "?room=" + encodeURIComponent(room) + '&host=1">Open host screen ↗</a>';
+  $("ideaInput").focus();
+}
+
+function renderQR(url, boxId) {
+  try {
+    if (typeof qrcode !== "function") throw new Error("no lib");
+    const qr = qrcode(0, "M");
+    qr.addData(url);
+    qr.make();
+    const n = qr.getModuleCount(), quiet = 2, total = n + quiet * 2, px = Math.max(3, Math.ceil(150 / total));
+    const c = document.createElement("canvas");
+    c.width = total * px; c.height = total * px;
+    const ctx = c.getContext("2d");
+    ctx.fillStyle = "#ffffff";
+    ctx.fillRect(0, 0, c.width, c.height);
+    ctx.fillStyle = "#071426";
+    for (let r = 0; r < n; r++)
+      for (let col = 0; col < n; col++)
+        if (qr.isDark(r, col))
+          ctx.fillRect((col + quiet) * px, (r + quiet) * px, px, px);
+    $(boxId).appendChild(c);
+  } catch (e) {
+    $(boxId).innerHTML = '<div style="color:#071426;font-size:10px;text-align:center">QR<br>unavailable</div>';
+  }
+}
+
+// ========================================
+// MQTT CONNECTION (with broker fallback)
+// ========================================
+
+function setConn(text, cls) {
+  const p = $("connPill");
+  p.textContent = text;
+  p.className = "pill" + (cls ? " " + cls : "");
+  p.title = "Broker: " + BROKERS[brokerIdx];
+}
+
+function connect() {
+  if (switchingBroker) return;
+  setConn("CONNECTING");
+  // Note: if this page fails over to a different broker than the host screen
+  // (only during a partial broker outage), messages will not cross over.
+  // Refresh both pages to re-sync on the same broker.
+
+  client = mqtt.connect(BROKERS[brokerIdx], {
+    clientId: "rtndv_" + room + "_" + Math.random().toString(16).slice(2, 10),
+    clean: true,
+    keepalive: 30,
+    reconnectPeriod: 3000,
+    connectTimeout: 8000
+  });
+
+  client.on("connect", () => {
+    offlineCount = 0;
+    setConn("LIVE", "live");
+    client.subscribe([TOPIC_IDEAS, TOPIC_VOTES, TOPIC_CTRL], { qos: 0 }, () => {
+      // Host: re-announce state so late joiners (and phones that landed on a
+      // different broker) sync immediately. Retained messages cover the rest.
+      if (isHost) announceState();
+    });
+  });
+
+  client.on("message", (topic, payload) => {
+    let msg;
+    try { msg = JSON.parse(payload.toString()); } catch (e) { return; }
+    if (topic === TOPIC_IDEAS) onIdeaMessage(msg);
+    else if (topic === TOPIC_VOTES) onVoteMessage(msg);
+    else if (topic === TOPIC_CTRL) onCtrlMessage(msg);
+  });
+
+  client.on("error", () => { /* handled by offline */ });
+
+  client.on("offline", () => {
+    if (switchingBroker) return;
+    // Let mqtt.js auto-reconnect on the same broker a few times first —
+    // switching too eagerly can split host and participants across brokers.
+    offlineCount++;
+    if (offlineCount < 4) return;
+    switchingBroker = true;
+    setConn("SWITCHING…");
+    try { client.end(true); } catch (e) {}
+    brokerIdx = (brokerIdx + 1) % BROKERS.length;
+    setTimeout(() => { switchingBroker = false; connect(); }, 800);
+  });
+}
+
+function publish(topic, obj, retain, cb) {
+  if (client && client.connected) {
+    client.publish(topic, JSON.stringify(obj), { qos: 0, retain: !!retain }, cb || function () {});
+  } else if (cb) {
+    cb(new Error("not connected"));
+  }
+}
+
+function announceState() {
+  publish(TOPIC_CTRL, { t: "phase", p: phase }, true);
+  if (phase !== "open") publish(TOPIC_CTRL, { t: "ideas", list: ideaList() }, true);
+  publish(TOPIC_CTRL, { t: "timer", endTs: timerEndTs }, true);
+  publish(TOPIC_CTRL, { t: "count", ideas: ideas.length, votes: voteCount }, true);
+}
+
+connect();
+
+// ========================================
+// MESSAGE HANDLERS
+// ========================================
+
+function onIdeaMessage(msg) {
+  if (!isHost) return;
+  if (msg.t !== "idea" || typeof msg.text !== "string") return;
+  const text = msg.text.trim().slice(0, 120);
+  if (!text) return;
+
+  if (phase !== "open") return; // ignore late ideas after CLOSE
+  ideas.push({ text: text });
+  addFeedItem(text, ideas.length);
+  updateHostCounts();
+  playIdea();
+  publish(TOPIC_CTRL, { t: "count", ideas: ideas.length, votes: voteCount }, true);
+}
+
+function onVoteMessage(msg) {
+  if (!isHost) return;
+  if (msg.t !== "vote" || !Number.isFinite(msg.idea) || typeof msg.vid !== "string") return;
+  if (phase !== "vote") return; // ignore votes outside the voting window
+
+  const idx = msg.idea | 0;
+  if (idx < 0 || idx >= ideas.length) return;
+
+  // One vote per voter: a new tap replaces the old one.
+  const prev = voteOwner.get(msg.vid);
+  if (prev !== undefined) {
+    if (prev === idx) return; // same idea again — no change
+    voteCount--;
+  }
+  voteOwner.set(msg.vid, idx);
+  voteCount++;
+  renderLeaderboard();
+  updateHostCounts();
+  playVote();
+  publish(TOPIC_CTRL, { t: "count", ideas: ideas.length, votes: voteCount }, true);
+}
+
+function onCtrlMessage(msg) {
+  if (isHost) return; // the host is the source of truth for control messages
+
+  if (msg.t === "phase" && typeof msg.p === "string") {
+    setPhonePhase(msg.p);
+  } else if (msg.t === "ideas" && Array.isArray(msg.list)) {
+    buildPhoneVoteList(msg.list);
+  } else if (msg.t === "timer" && Number.isFinite(msg.endTs)) {
+    setPhoneTimer(msg.endTs);
+  } else if (msg.t === "count") {
+    if (Number.isFinite(msg.ideas)) $("pIdeaCount").textContent = msg.ideas;
+    if (Number.isFinite(msg.votes)) $("pVoteCount").textContent = msg.votes;
+  } else if (msg.t === "result" && Array.isArray(msg.top) && msg.top.length > 0) {
+    const w = msg.top[0];
+    $("pWinnerLine").innerHTML = "Winning idea / ไอเดียชนะ: <b>" + esc(w.text) + "</b> · " + w.votes + " votes";
+  }
+}
+
+function esc(s) {
+  return String(s).replace(/[&<>"']/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
+}
+
+// ========================================
+// PARTICIPANT VIEW — SUBMIT
+// ========================================
+
+$("sendBtn").addEventListener("click", sendIdea);
+
+function sendIdea() {
+  const input = $("ideaInput");
+  const text = input.value.trim().slice(0, 120);
+  const msg = $("sendMsg");
+
+  if (!text) {
+    msg.textContent = "Please type your idea first / กรุณากรอกไอเดียก่อน";
+    msg.className = "msg error";
+    input.focus();
+    return;
+  }
+  if (!client || !client.connected) {
+    msg.textContent = "Not connected yet, try again in a second… / กำลังเชื่อมต่อ";
+    msg.className = "msg error";
+    return;
+  }
+
+  const btn = $("sendBtn");
+  btn.disabled = true;
+
+  publish(TOPIC_IDEAS, { t: "idea", text: text, ts: Date.now() }, false, function (err) {
+    btn.disabled = false;
+    if (err) {
+      msg.textContent = "Send failed — please try again. / ส่งไม่สำเร็จ กรุณาลองใหม่";
+      msg.className = "msg error";
+      return;
+    }
+    msg.textContent = "✓ Idea sent! Watch the big screen. / ส่งไอเดียแล้ว! ดูบนจอใหญ่เลย";
+    msg.className = "msg ok";
+    input.value = "";
+    input.focus();
+  });
+}
+
+// ========================================
+// PARTICIPANT VIEW — PHASES
+// ========================================
+
+function setPhonePhase(p) {
+  $("pSubmit").hidden = p !== "open";
+  $("pLocked").classList.toggle("show", p === "locked");
+  $("pVotePanel").hidden = p !== "vote";
+  $("pEnded").classList.toggle("show", p === "ended");
+}
+
+function buildPhoneVoteList(list) {
+  const wrap = $("pVoteList");
+  wrap.innerHTML = "";
+  list.forEach((it, idx) => {
+    const b = document.createElement("button");
+    b.className = "idea-card";
+    b.type = "button";
+    b.dataset.idx = idx;
+    const num = document.createElement("span");
+    num.className = "idea-num";
+    num.textContent = idx + 1;
+    const txt = document.createElement("span");
+    txt.className = "idea-text";
+    txt.textContent = it.text;
+    const chk = document.createElement("span");
+    chk.className = "idea-check";
+    chk.textContent = "✓";
+    b.appendChild(num); b.appendChild(txt); b.appendChild(chk);
+    b.addEventListener("click", () => castVote(idx));
+    wrap.appendChild(b);
+  });
+  highlightMyVote();
+}
+
+function castVote(idx) {
+  if (!client || !client.connected) {
+    $("voteMsg").textContent = "Not connected yet, try again in a second… / กำลังเชื่อมต่อ";
+    $("voteMsg").className = "msg error";
+    return;
+  }
+  if (myVote === idx) return; // already on this one
+  publish(TOPIC_VOTES, { t: "vote", vid: myVid, idea: idx }, false, function (err) {
+    if (err) {
+      $("voteMsg").textContent = "Vote failed — please try again. / ลงคะแนนไม่สำเร็จ กรุณาลองใหม่";
+      $("voteMsg").className = "msg error";
+      return;
+    }
+    myVote = idx;
+    highlightMyVote();
+    $("voteMsg").textContent = "✓ Vote counted — tap another idea to change it. / ลงคะแนนแล้ว แตะไอเดียอื่นเพื่อเปลี่ยน";
+    $("voteMsg").className = "msg ok";
+  });
+}
+
+function highlightMyVote() {
+  document.querySelectorAll("#pVoteList .idea-card").forEach(c => {
+    c.classList.toggle("mine", Number(c.dataset.idx) === myVote);
+  });
+}
+
+// Phone countdown mirrors the host's end timestamp.
+// (Device clock skew vs. the host is possible; ±a few seconds is fine for a demo.)
+function setPhoneTimer(endTs) {
+  const chip = $("pTimerChip");
+  if (!endTs) { chip.classList.remove("show"); return; }
+  chip.classList.add("show");
+  const update = () => {
+    const left = endTs - Date.now();
+    if (left <= 0 || $("pSubmit").hidden) {
+      chip.classList.remove("show");
+      return;
+    }
+    const s = Math.ceil(left / 1000);
+    chip.textContent = "⏱ Ideas close in " + fmtClock(s);
+    chip.classList.toggle("urgent", s <= 10);
+  };
+  update();
+  if (phoneTimerInt) clearInterval(phoneTimerInt);
+  phoneTimerInt = setInterval(update, 500);
+}
+let phoneTimerInt = null;
+
+function fmtClock(totalSec) {
+  const s = Math.max(0, totalSec);
+  const m = Math.floor(s / 60);
+  const r = s % 60;
+  return String(m).padStart(2, "0") + ":" + String(r).padStart(2, "0");
+}
+
+// ========================================
+// HOST — FEED & COUNTS
+// ========================================
+
+function addFeedItem(text, n) {
+  const list = $("feedList");
+  const row = document.createElement("div");
+  row.className = "feed-item";
+  const num = document.createElement("span");
+  num.className = "n";
+  num.textContent = n;
+  const txt = document.createElement("span");
+  txt.className = "txt";
+  txt.textContent = text;
+  row.appendChild(num); row.appendChild(txt);
+  list.appendChild(row);
+  list.scrollTop = list.scrollHeight;
+}
+
+function updateHostCounts() {
+  $("hostIdeaCount").textContent = ideas.length;
+  $("hostVoteCount").textContent = voteCount;
+  $("emptyHint").hidden = ideas.length > 0;
+  $("closeIdeasBtn").disabled = ideas.length === 0;
+  $("startVoteBtn").disabled = ideas.length === 0;
+}
+
+function ideaList() {
+  return ideas.map(it => ({ text: it.text }));
+}
+
+// ========================================
+// HOST — TIMER
+// ========================================
+
+let pendingMin = 0; // minutes chosen but not yet started
+
+document.querySelectorAll(".tpreset").forEach(b => {
+  b.addEventListener("click", () => {
+    if (timerEndTs) return; // timer already running
+    document.querySelectorAll(".tpreset").forEach(x => x.classList.remove("on"));
+    b.classList.add("on");
+    $("customMin").value = "";
+    pendingMin = Number(b.dataset.min);
+  });
+});
+
+$("customMin").addEventListener("input", () => {
+  if (timerEndTs) return;
+  document.querySelectorAll(".tpreset").forEach(x => x.classList.remove("on"));
+  pendingMin = 0;
+});
+
+$("startTimerBtn").addEventListener("click", () => {
+  ensureAudio();
+  let min = pendingMin;
+  if (!min) min = Math.max(1, Math.min(120, Number($("customMin").value) || 0));
+  if (!min) {
+    $("hostTimerLabel").textContent = "PICK MINUTES FIRST / กรุณาเลือกจำนวนนาทีก่อน";
+    return;
+  }
+  timerEndTs = Date.now() + min * 60000;
+  lastTickSec = -1;
+  publish(TOPIC_CTRL, { t: "timer", endTs: timerEndTs }, true);
+  $("startTimerBtn").disabled = true;
+  $("cancelTimerBtn").disabled = false;
+  $("hostTimerLabel").textContent = "IDEAS CLOSE IN / ไอเดียจะปิดใน";
+  runTimer();
+});
+
+$("cancelTimerBtn").addEventListener("click", () => {
+  timerEndTs = 0;
+  publish(TOPIC_CTRL, { t: "timer", endTs: 0 }, true);
+  stopTimerUI();
+});
+
+function runTimer() {
+  if (timerInt) clearInterval(timerInt);
+  timerInt = setInterval(() => {
+    const left = Math.max(0, Math.ceil((timerEndTs - Date.now()) / 1000));
+    const el = $("hostTimer");
+    el.textContent = fmtClock(left);
+    el.classList.remove("idle");
+    el.classList.toggle("urgent", left <= 10);
+    if (left <= 10 && left > 0 && left !== lastTickSec) {
+      lastTickSec = left;
+      playTick();
+    }
+    if (left <= 0) {
+      stopTimerUI();
+      closeIdeas(); // auto-close when the countdown hits zero
+    }
+  }, 200);
+}
+
+function stopTimerUI() {
+  if (timerInt) { clearInterval(timerInt); timerInt = null; }
+  $("hostTimer").textContent = "--:--";
+  $("hostTimer").className = "t idle";
+  $("hostTimerLabel").textContent = "NO TIMER SET / ยังไม่ได้ตั้งเวลา";
+  $("startTimerBtn").disabled = false;
+  $("cancelTimerBtn").disabled = true;
+  document.querySelectorAll(".tpreset").forEach(x => x.classList.remove("on"));
+  $("customMin").value = "";
+  pendingMin = 0;
+}
+
+// ========================================
+// HOST — PHASE TRANSITIONS
+// ========================================
+
+$("closeIdeasBtn").addEventListener("click", closeIdeas);
+
+function closeIdeas() {
+  if (phase !== "open" || ideas.length === 0) return;
+  ensureAudio();
+  playClose();
+  phase = "locked";
+  if (timerInt) { clearInterval(timerInt); timerInt = null; }
+  publish(TOPIC_CTRL, { t: "phase", p: "locked" }, true);
+  publish(TOPIC_CTRL, { t: "ideas", list: ideaList() }, true);
+  $("openPhase").hidden = true;
+  $("votePhase").hidden = false;
+  setVoteControls();
+  renderLeaderboard();
+}
+
+function setVoteControls() {
+  const st = $("voteStatus");
+  $("startVoteBtn").hidden = phase !== "locked";
+  $("endVoteBtn").hidden = phase !== "vote";
+  $("declareBtn").hidden = phase !== "ended";
+  st.classList.toggle("live", phase === "vote");
+  if (phase === "locked") {
+    st.textContent = "IDEAS LOCKED — WAITING TO START / ล็อกไอเดียแล้ว รอเริ่มลงคะแนน";
+  } else if (phase === "vote") {
+    st.textContent = "VOTING OPEN — TAP TO CHANGE VOTES LIVE / กำลังลงคะแนน คะแนนเปลี่ยนได้แบบเรียลไทม์";
+  } else if (phase === "ended") {
+    st.textContent = "VOTING CLOSED / ปิดลงคะแนนแล้ว — declare the winner when ready";
+    $("declareBtn").disabled = voteCount === 0;
+  }
+}
+
+$("startVoteBtn").addEventListener("click", () => {
+  if (phase !== "locked") return;
+  ensureAudio();
+  playClose();
+  phase = "vote";
+  publish(TOPIC_CTRL, { t: "phase", p: "vote" }, true);
+  setVoteControls();
+});
+
+$("endVoteBtn").addEventListener("click", () => {
+  if (phase !== "vote") return;
+  ensureAudio();
+  playClose();
+  phase = "ended";
+  publish(TOPIC_CTRL, { t: "phase", p: "ended" }, true);
+  publish(TOPIC_CTRL, { t: "result", top: rankedIdeas(3) }, true);
+  setVoteControls();
+});
+
+$("declareBtn").addEventListener("click", () => {
+  if (phase !== "ended" || voteCount === 0) return;
+  ensureAudio();
+  const ranked = rankedIdeas(3);
+  $("winText").textContent = ranked[0].text;
+  $("winSub").textContent = ranked[0].votes + " vote" + (ranked[0].votes === 1 ? "" : "s") + " · " + ideas.length + " ideas in total";
+  const runners = ranked.slice(1).map((r, i) => "#" + (i + 2) + " — <b>" + esc(r.text) + "</b> (" + r.votes + ")");
+  $("winRunners").innerHTML = runners.length ? "Runners-up / อันดับรอง:<br>" + runners.join("<br>") : "";
+  $("winOverlay").hidden = false;
+  playWin();
+  launchConfetti();
+});
+
+$("closeOverlayBtn").addEventListener("click", () => { $("winOverlay").hidden = true; });
+
+$("newRoundBtn").addEventListener("click", () => {
+  $("winOverlay").hidden = true;
+  resetRound();
+});
+
+function rankedIdeas(topN) {
+  const counts = new Array(ideas.length).fill(0);
+  for (const idx of voteOwner.values()) counts[idx]++;
+  return ideas
+    .map((it, i) => ({ text: it.text, votes: counts[i] }))
+    .sort((a, b) => b.votes - a.votes)
+    .slice(0, topN);
+}
+
+function renderLeaderboard() {
+  const list = $("lbList");
+  list.innerHTML = "";
+  if (ideas.length === 0) return;
+
+  const counts = new Array(ideas.length).fill(0);
+  for (const idx of voteOwner.values()) counts[idx]++;
+  const max = Math.max(1, ...counts);
+
+  // Rank by votes desc; ties keep arrival order.
+  const order = ideas.map((_, i) => i).sort((a, b) => counts[b] - counts[a] || a - b);
+
+  order.forEach((idx, rank) => {
+    const row = document.createElement("div");
+    row.className = "lb-row" + (rank === 0 && counts[idx] > 0 ? " top" : "");
+
+    const rk = document.createElement("span");
+    rk.className = "lb-rank";
+    rk.textContent = rank + 1;
+
+    const main = document.createElement("div");
+    main.className = "lb-main";
+    const txt = document.createElement("div");
+    txt.className = "lb-text";
+    txt.textContent = (idx + 1) + ". " + ideas[idx].text;
+    const bar = document.createElement("div");
+    bar.className = "lb-bar";
+    const fill = document.createElement("div");
+    fill.className = "lb-fill";
+    fill.style.width = (counts[idx] / max * 100) + "%";
+    bar.appendChild(fill);
+    main.appendChild(txt); main.appendChild(bar);
+
+    const ct = document.createElement("span");
+    ct.className = "lb-count";
+    ct.textContent = counts[idx];
+
+    row.appendChild(rk); row.appendChild(main); row.appendChild(ct);
+    list.appendChild(row);
+  });
+}
+
+// ========================================
+// HOST — RESET
+// ========================================
+
+function resetRound() {
+  phase = "open";
+  ideas = [];
+  voteOwner.clear();
+  voteCount = 0;
+  if (timerInt) { clearInterval(timerInt); timerInt = null; }
+  timerEndTs = 0;
+  $("feedList").innerHTML = "";
+  $("lbList").innerHTML = "";
+  updateHostCounts();
+  stopTimerUI();
+  $("votePhase").hidden = true;
+  $("openPhase").hidden = false;
+  publish(TOPIC_CTRL, { t: "phase", p: "open" }, true);
+  publish(TOPIC_CTRL, { t: "ideas", list: [] }, true);
+  publish(TOPIC_CTRL, { t: "timer", endTs: 0 }, true);
+  publish(TOPIC_CTRL, { t: "result", top: [] }, true);
+  publish(TOPIC_CTRL, { t: "count", ideas: 0, votes: 0 }, true);
+}
+
+$("resetBtnOpen").addEventListener("click", () => {
+  if (ideas.length === 0 || confirm("Reset the round and clear all ideas? / ล้างไอเดียทั้งหมด?")) resetRound();
+});
+$("resetBtnVote").addEventListener("click", () => {
+  if (confirm("Reset the round? Votes will be cleared too. / ล้างรอบและผลคะแนน?")) resetRound();
+});
+
+// ========================================
+// AUDIO (Web Audio, no files)
+// ========================================
+
+let audioCtx = null;
+let masterGain = null;
+
+// Sound on/off, remembered between visits.
+let soundOn = localStorage.getItem("navyVoteSound") !== "off";
+
+function ensureAudio() {
+  if (!audioCtx) {
+    try {
+      audioCtx = new (window.AudioContext || window.webkitAudioContext)();
+      masterGain = audioCtx.createGain();
+      masterGain.gain.value = soundOn ? 1 : 0;
+      masterGain.connect(audioCtx.destination);
+    } catch (e) { audioCtx = null; }
+  }
+  if (audioCtx && audioCtx.state === "suspended") audioCtx.resume();
+}
+
+function setSound(on) {
+  soundOn = on;
+  try { localStorage.setItem("navyVoteSound", on ? "on" : "off"); } catch (e) {}
+  if (masterGain) masterGain.gain.value = on ? 1 : 0;
+  ["soundBtn", "soundBtnVote"].forEach(id => {
+    const b = $(id);
+    if (b) {
+      b.textContent = on ? "\uD83D\uDD0A SOUND ON" : "\uD83D\uDD07 SOUND OFF";
+      b.setAttribute("aria-pressed", on ? "true" : "false");
+    }
+  });
+  const s = $("soundState");
+  if (s) s.textContent = on ? "on" : "off";
+}
+
+function tone(freq, type, level, delay) {
+  const t = audioCtx.currentTime + (delay || 0);
+  const osc = audioCtx.createOscillator();
+  const gain = audioCtx.createGain();
+  osc.type = type;
+  osc.frequency.value = freq;
+  gain.gain.setValueAtTime(0.0001, t);
+  gain.gain.exponentialRampToValueAtTime(level, t + 0.015);
+  gain.gain.exponentialRampToValueAtTime(0.0001, t + 0.28);
+  osc.connect(gain).connect(masterGain);
+  osc.start(t);
+  osc.stop(t + 0.3);
+}
+
+// Soft blip as an idea arrives, rate-limited so a burst does not machine-gun.
+let lastIdeaBlip = 0;
+function playIdea() {
+  if (!audioCtx || !soundOn) return;
+  const now = audioCtx.currentTime;
+  if (now - lastIdeaBlip < 0.09) return;
+  lastIdeaBlip = now;
+  tone(880, "sine", 0.05, 0.05);
+}
+
+// Two-tone bell for CLOSE / phase changes.
+function playClose() {
+  if (!audioCtx || !soundOn) return;
+  tone(1320, "sine", 0.14, 0);
+  tone(880, "sine", 0.16, 0.16);
+}
+
+// Sharp tick for the final countdown seconds.
+function playTick() {
+  if (!audioCtx || !soundOn) return;
+  const t = audioCtx.currentTime;
+  const osc = audioCtx.createOscillator();
+  const gain = audioCtx.createGain();
+  osc.type = "square";
+  osc.frequency.value = 980;
+  gain.gain.setValueAtTime(0.0001, t);
+  gain.gain.exponentialRampToValueAtTime(0.07, t + 0.004);
+  gain.gain.exponentialRampToValueAtTime(0.0001, t + 0.06);
+  osc.connect(gain).connect(masterGain);
+  osc.start(t);
+  osc.stop(t + 0.07);
+}
+
+// Small blip when a vote lands, rate-limited like the idea blip.
+let lastVoteBlip = 0;
+function playVote() {
+  if (!audioCtx || !soundOn) return;
+  const now = audioCtx.currentTime;
+  if (now - lastVoteBlip < 0.07) return;
+  lastVoteBlip = now;
+  tone(660, "triangle", 0.05, 0);
+}
+
+function playWin() {
+  if (!audioCtx || !soundOn) return;
+  const notes = [523.25, 659.25, 783.99, 1046.5];
+  notes.forEach((f, i) => tone(f, "triangle", 0.16, i * 0.13));
+  tone(1567.98, "triangle", 0.08, 0.6);
+}
+
+// Sound toggle (both host phases share the state).
+["soundBtn", "soundBtnVote"].forEach(id => {
+  const b = $(id);
+  if (!b) return;
+  b.addEventListener("click", () => {
+    ensureAudio();
+    setSound(!soundOn);
+    if (soundOn) playIdea();
+  });
+});
+setSound(soundOn);
+
+// ---- Sound check panel ----
+
+document.querySelectorAll(".sbtn").forEach(btn => {
+  btn.addEventListener("click", () => {
+    ensureAudio();
+    switch (btn.dataset.sfx) {
+      case "idea": playIdea(); break;
+      case "tick": playTick(); break;
+      case "close": playClose(); break;
+      case "vote": playVote(); break;
+      case "win": playWin(); break;
+    }
+    const s = $("soundState");
+    if (s) s.textContent = soundOn ? "on" : "off";
+  });
+});
+
+// ========================================
+// CONFETTI
+// ========================================
+
+function launchConfetti() {
+  const canvas = $("confettiCanvas");
+  const ctx = canvas.getContext("2d");
+  canvas.hidden = false;
+  canvas.width = window.innerWidth;
+  canvas.height = window.innerHeight;
+
+  const colors = ["#e8bd63", "#48d9e8", "#edf5ff", "#4cdb9b", "#ff7777"];
+  const parts = [];
+  for (let i = 0; i < 160; i++) {
+    parts.push({
+      x: canvas.width / 2 + (Math.random() - 0.5) * canvas.width * 0.5,
+      y: canvas.height * 0.35 + (Math.random() - 0.5) * 100,
+      vx: (Math.random() - 0.5) * 9,
+      vy: -Math.random() * 10 - 3,
+      w: 5 + Math.random() * 6,
+      h: 8 + Math.random() * 8,
+      rot: Math.random() * Math.PI,
+      vr: (Math.random() - 0.5) * 0.3,
+      color: colors[Math.floor(Math.random() * colors.length)]
+    });
+  }
+
+  const start = performance.now();
+  function frame(now) {
+    ctx.clearRect(0, 0, canvas.width, canvas.height);
+    let alive = false;
+    for (const p of parts) {
+      p.vy += 0.22;
+      p.x += p.vx;
+      p.y += p.vy;
+      p.rot += p.vr;
+      if (p.y < canvas.height + 30) alive = true;
+      ctx.save();
+      ctx.translate(p.x, p.y);
+      ctx.rotate(p.rot);
+      ctx.fillStyle = p.color;
+      ctx.fillRect(-p.w / 2, -p.h / 2, p.w, p.h);
+      ctx.restore();
+    }
+    if (alive && now - start < 4000) {
+      requestAnimationFrame(frame);
+    } else {
+      ctx.clearRect(0, 0, canvas.width, canvas.height);
+      canvas.hidden = true;
+    }
+  }
+  requestAnimationFrame(frame);
+}
+</script>
+</body>
+</html>
